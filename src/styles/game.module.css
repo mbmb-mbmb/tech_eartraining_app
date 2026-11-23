@@ -1,0 +1,11 @@
+/* Game-specific layout hooks — expand when UI design lands. */
+
+.panel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-sm);
+}
+
+.score {
+	font-variant-numeric: tabular-nums;
+}
