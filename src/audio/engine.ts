@@ -1,3 +1,4 @@
+import { engineSettings } from './processSettings'
 import type { ProcessDef } from './types'
 
 export async function loadAudioFile(
@@ -63,7 +64,7 @@ export class AudioEngine {
 
 	setBypass(bypass: boolean): void {
 		this.bypass = bypass
-		this.applyBypassGains()
+		this.applyBypassGains(false)
 	}
 
 	setLoop(loop: boolean): void {
@@ -143,12 +144,32 @@ export class AudioEngine {
 		} else {
 			this.wetEntry.connect(this.wetGain)
 		}
-		this.applyBypassGains()
+		this.applyBypassGains(true)
 	}
 
-	private applyBypassGains(): void {
-		if (!this.dryGain || !this.wetGain) return
-		this.dryGain.gain.value = this.bypass ? 1 : 0
-		this.wetGain.gain.value = this.bypass ? 0 : 1
+	/** @param immediate skip crossfade (graph setup / process swap) */
+	private applyBypassGains(immediate = false): void {
+		if (!this.ctx || !this.dryGain || !this.wetGain) return
+
+		const dry = this.bypass ? 1 : 0
+		const wet = this.bypass ? 0 : 1
+
+		if (immediate) {
+			this.dryGain.gain.cancelScheduledValues(this.ctx.currentTime)
+			this.wetGain.gain.cancelScheduledValues(this.ctx.currentTime)
+			this.dryGain.gain.value = dry
+			this.wetGain.gain.value = wet
+			return
+		}
+
+		const now = this.ctx.currentTime
+		const t = Math.max(0.001, engineSettings.crossfadeMs / 1000)
+
+		this.dryGain.gain.cancelScheduledValues(now)
+		this.wetGain.gain.cancelScheduledValues(now)
+		this.dryGain.gain.setValueAtTime(this.dryGain.gain.value, now)
+		this.wetGain.gain.setValueAtTime(this.wetGain.gain.value, now)
+		this.dryGain.gain.linearRampToValueAtTime(dry, now + t)
+		this.wetGain.gain.linearRampToValueAtTime(wet, now + t)
 	}
 }

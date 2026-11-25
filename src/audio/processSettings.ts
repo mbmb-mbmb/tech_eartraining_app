@@ -3,6 +3,11 @@
  * dB / ms / Q chosen as clear-but-fair ear-training starting points.
  */
 
+/** Dry/wet A/B crossfade — short enough not to blur the comparison. */
+export const engineSettings = {
+	crossfadeMs: 30,
+} as const
+
 export const eqSettings = {
 	Q: 2,
 	boostDb: 6,
