@@ -24,9 +24,19 @@ export class AudioEngine {
 	private process: ProcessDef | null = null
 	private bypass = true
 	private loop = true
+	private loopStart = 0
+	private loopEnd = 0
 
 	get hasBuffer(): boolean {
 		return this.buffer !== null
+	}
+
+	get duration(): number {
+		return this.buffer?.duration ?? 0
+	}
+
+	get loopRegion(): { start: number; end: number } {
+		return { start: this.loopStart, end: this.loopEnd }
 	}
 
 	get isPlaying(): boolean {
@@ -55,6 +65,8 @@ export class AudioEngine {
 		const ctx = await this.ensureContext()
 		this.stop()
 		this.buffer = await loadAudioFile(file, ctx)
+		this.loopStart = 0
+		this.loopEnd = this.buffer.duration
 	}
 
 	setProcess(process: ProcessDef | null): void {
@@ -72,6 +84,21 @@ export class AudioEngine {
 		if (this.source) this.source.loop = loop
 	}
 
+	/** Loop region in seconds; clamps to buffer and restarts if playing. */
+	setLoopRegion(start: number, end: number): void {
+		const dur = this.duration
+		if (!dur) return
+
+		const s = clamp(start, 0, dur)
+		let e = clamp(end, 0, dur)
+		if (e <= s) e = Math.min(dur, s + 0.01)
+
+		this.loopStart = s
+		this.loopEnd = e
+
+		if (this.isPlaying) void this.play()
+	}
+
 	async play(): Promise<void> {
 		if (!this.buffer) {
 			throw new Error('AudioEngine.play: no buffer loaded')
@@ -83,6 +110,8 @@ export class AudioEngine {
 		const source = ctx.createBufferSource()
 		source.buffer = this.buffer
 		source.loop = this.loop
+		source.loopStart = this.loopStart
+		source.loopEnd = this.loopEnd
 
 		const dryGain = ctx.createGain()
 		const wetGain = ctx.createGain()
@@ -108,7 +137,7 @@ export class AudioEngine {
 			}
 		}
 
-		source.start(0)
+		source.start(0, this.loopStart)
 	}
 
 	stop(): void {
@@ -172,4 +201,8 @@ export class AudioEngine {
 		this.dryGain.gain.linearRampToValueAtTime(dry, now + t)
 		this.wetGain.gain.linearRampToValueAtTime(wet, now + t)
 	}
+}
+
+function clamp(n: number, min: number, max: number): number {
+	return Math.min(max, Math.max(min, n))
 }

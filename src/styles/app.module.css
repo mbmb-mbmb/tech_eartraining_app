@@ -18,3 +18,13 @@
 	gap: var(--space-md);
 	max-width: 40rem;
 }
+
+.panel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-sm);
+}
+
+.score {
+	font-variant-numeric: tabular-nums;
+}

@@ -12,10 +12,10 @@ import {
 } from './game/session'
 import { CategoryPicker } from './ui/CategoryPicker'
 import { ChoiceList } from './ui/ChoiceList'
+import { LoopTrim } from './ui/LoopTrim'
 import { Player } from './ui/Player'
 import { Upload } from './ui/Upload'
-import layout from './styles/layout.module.css'
-import game from './styles/game.module.css'
+import styles from './styles/app.module.css'
 
 type ItemPhase = 'listen' | 'finished'
 
@@ -30,6 +30,9 @@ export default function App() {
 	const [session, setSession] = useState<Session | null>(null)
 	const [phase, setPhase] = useState<ItemPhase>('listen')
 	const [feedback, setFeedback] = useState<string | null>(null)
+	const [duration, setDuration] = useState(0)
+	const [loopStart, setLoopStart] = useState(0)
+	const [loopEnd, setLoopEnd] = useState(0)
 
 	function engine(): AudioEngine {
 		if (!engineRef.current) engineRef.current = new AudioEngine()
@@ -71,17 +74,32 @@ export default function App() {
 		setError(null)
 		engine().stop()
 		try {
-			await engine().loadFile(file)
+			const eng = engine()
+			await eng.loadFile(file)
+			const region = eng.loopRegion
 			setFileName(file.name)
+			setDuration(eng.duration)
+			setLoopStart(region.start)
+			setLoopEnd(region.end)
 			setAudioReady(true)
 			if (!session && flags !== 0) startRound(flags)
 		} catch (e) {
 			setFileName(null)
 			setAudioReady(false)
+			setDuration(0)
+			setLoopStart(0)
+			setLoopEnd(0)
 			setError(e instanceof Error ? e.message : 'Failed to load audio')
 		} finally {
 			setLoading(false)
 		}
+	}
+
+	function onLoopChange(start: number, end: number) {
+		engine().setLoopRegion(start, end)
+		const region = engine().loopRegion
+		setLoopStart(region.start)
+		setLoopEnd(region.end)
 	}
 
 	async function onPlay() {
@@ -137,34 +155,41 @@ export default function App() {
 	const guessChoices = session ? choicesFromCategories(flags) : []
 
 	return (
-		<div className={layout.root}>
-			<h1 className={layout.title}>TST — Technical Ear Training</h1>
-			<main className={layout.main}>
-				<section className={game.panel}>
+		<div className={styles.root}>
+			<h1 className={styles.title}>TST — Technical Ear Training</h1>
+			<main className={styles.main}>
+				<section className={styles.panel}>
 					<Upload disabled={loading} onFile={onFile} />
 					{loading ? <p>Decoding audio…</p> : null}
 					{!loading && fileName ? <p>Loaded: {fileName}</p> : null}
 					{error ? <p>{error}</p> : null}
 				</section>
-				<section className={game.panel}>
+				<section className={styles.panel}>
 					<CategoryPicker flags={flags} onChange={onFlagsChange} />
 					<button type="button" onClick={() => startRound()}>
 						New round
 					</button>
 					{session ? (
-						<p className={game.score}>
+						<p className={styles.score}>
 							Item {session.currentIndex + 1}/
 							{session.exercises.length} · score {session.score}
 						</p>
 					) : null}
 				</section>
-				<section className={game.panel}>
+				<section className={styles.panel}>
 					<Player
 						bypass={bypass}
 						canPlay={canPlay}
 						onToggleBypass={onToggleBypass}
 						onPlay={onPlay}
 						onStop={onStop}
+					/>
+					<LoopTrim
+						duration={duration}
+						start={loopStart}
+						end={loopEnd}
+						disabled={!audioReady || loading}
+						onChange={onLoopChange}
 					/>
 					<p>
 						{!audioReady
@@ -174,7 +199,7 @@ export default function App() {
 								: 'Wet (processed) — compare, then guess'}
 					</p>
 				</section>
-				<section className={game.panel}>
+				<section className={styles.panel}>
 					<ChoiceList
 						choices={guessChoices}
 						disabled={!canGuess}
