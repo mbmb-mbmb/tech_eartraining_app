@@ -23,6 +23,7 @@ export default function App() {
 	const engineRef = useRef<AudioEngine | null>(null)
 	const [flags, setFlags] = useState<CategoryFlags>(Category.EQ_BOOSTS)
 	const [bypass, setBypass] = useState(true)
+	const [playing, setPlaying] = useState(false)
 	const [fileName, setFileName] = useState<string | null>(null)
 	const [loading, setLoading] = useState(false)
 	const [audioReady, setAudioReady] = useState(false)
@@ -73,6 +74,7 @@ export default function App() {
 		setAudioReady(false)
 		setError(null)
 		engine().stop()
+		setPlaying(false)
 		try {
 			const eng = engine()
 			await eng.loadFile(file)
@@ -108,18 +110,20 @@ export default function App() {
 			setError(null)
 			if (!session && flags !== 0) startRound(flags)
 			await engine().play()
+			setPlaying(true)
 		} catch (e) {
+			setPlaying(false)
 			setError(e instanceof Error ? e.message : 'Play failed')
 		}
 	}
 
 	function onStop() {
 		engine().stop()
+		setPlaying(false)
 	}
 
-	function onToggleBypass() {
+	function onSetBypass(next: boolean) {
 		if (!audioReady) return
-		const next = !bypass
 		engine().setBypass(next)
 		setBypass(next)
 	}
@@ -178,11 +182,12 @@ export default function App() {
 				</section>
 				<section className={styles.panel}>
 					<Player
+						playing={playing}
 						bypass={bypass}
 						canPlay={canPlay}
-						onToggleBypass={onToggleBypass}
 						onPlay={onPlay}
 						onStop={onStop}
+						onSetBypass={onSetBypass}
 					/>
 					<LoopTrim
 						duration={duration}
