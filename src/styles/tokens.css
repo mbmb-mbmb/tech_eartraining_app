@@ -202,7 +202,26 @@ body {
 	list-style: none;
 	margin: 0;
 	padding: 0;
-	display: flex;
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: var(--space-sm);
+}
+
+.control-list > li {
+	min-width: 0;
+}
+
+.control-list .control-shell {
+	width: 100%;
+}
+
+.control-list .control-shell > button {
+	width: 100%;
+	text-align: center;
+}
+
+@media (min-width: 36rem) {
+	.control-list {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
 }
