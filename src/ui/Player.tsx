@@ -1,3 +1,5 @@
+import { ControlShell } from './ControlShell'
+
 type PlayerProps = {
 	playing: boolean
 	bypass: boolean
@@ -18,8 +20,8 @@ export function Player({
 	const wet = !bypass
 
 	return (
-		<div className="radio-row">
-			<div className="radio-input" role="group" aria-label="Transport">
+		<div className="control-row">
+			<ControlShell role="group" aria-label="Transport">
 				<label className="label">
 					<input
 						type="radio"
@@ -41,9 +43,9 @@ export function Player({
 					/>
 					<span className="text">Stop</span>
 				</label>
-			</div>
+			</ControlShell>
 
-			<div className="radio-input" aria-label="A/B">
+			<ControlShell aria-label="A/B">
 				<label className="label">
 					<input
 						type="checkbox"
@@ -53,7 +55,7 @@ export function Player({
 					/>
 					<span className="text">{wet ? 'Wet' : 'Dry'}</span>
 				</label>
-			</div>
+			</ControlShell>
 		</div>
 	)
 }

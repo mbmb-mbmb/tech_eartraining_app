@@ -1,4 +1,5 @@
 import type { ProcessId } from '../audio/types'
+import { ControlShell } from './ControlShell'
 
 type ChoiceListProps = {
 	choices: ProcessId[]
@@ -12,16 +13,18 @@ export function ChoiceList({
 	onGuess,
 }: ChoiceListProps) {
 	return (
-		<ul>
+		<ul className="control-list">
 			{choices.map((id) => (
 				<li key={id}>
-					<button
-						type="button"
-						disabled={disabled}
-						onClick={() => onGuess(id)}
-					>
-						{id}
-					</button>
+					<ControlShell>
+						<button
+							type="button"
+							disabled={disabled}
+							onClick={() => onGuess(id)}
+						>
+							{id}
+						</button>
+					</ControlShell>
 				</li>
 			))}
 		</ul>

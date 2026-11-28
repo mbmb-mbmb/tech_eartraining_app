@@ -1,4 +1,9 @@
-import { Category, type CategoryFlags } from '../game/categories'
+import {
+	Category,
+	toggleCategoryFlag,
+	type CategoryFlags,
+} from '../game/categories'
+import { ControlShell } from './ControlShell'
 
 type CategoryPickerProps = {
 	flags: CategoryFlags
@@ -14,22 +19,34 @@ const OPTIONS = [
 
 export function CategoryPicker({ flags, onChange }: CategoryPickerProps) {
 	return (
-		<fieldset>
-			<legend>Categories</legend>
-			{OPTIONS.map(({ bit, label }) => (
-				<label key={label}>
-					<input
-						type="checkbox"
-						checked={(flags & bit) !== 0}
-						onChange={(e) => {
-							onChange(
-								e.target.checked ? flags | bit : flags & ~bit,
-							)
-						}}
-					/>
-					{label}
-				</label>
-			))}
-		</fieldset>
+		<div className="control-row">
+			<ControlShell
+				className="control-shell--wrap"
+				role="group"
+				aria-label="Categories"
+			>
+				{OPTIONS.map(({ bit, label }) => {
+					const on = (flags & bit) !== 0
+					return (
+						<label className="label label--wide" key={label}>
+							<input
+								type="checkbox"
+								checked={on}
+								onChange={(e) => {
+									onChange(
+										toggleCategoryFlag(
+											flags,
+											bit,
+											e.target.checked,
+										),
+									)
+								}}
+							/>
+							<span className="text">{label}</span>
+						</label>
+					)
+				})}
+			</ControlShell>
+		</div>
 	)
 }

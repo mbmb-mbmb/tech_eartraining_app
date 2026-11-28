@@ -12,6 +12,7 @@ import {
 } from './game/session'
 import { CategoryPicker } from './ui/CategoryPicker'
 import { ChoiceList } from './ui/ChoiceList'
+import { ControlShell } from './ui/ControlShell'
 import { LoopTrim } from './ui/LoopTrim'
 import { Player } from './ui/Player'
 import { Upload } from './ui/Upload'
@@ -170,9 +171,11 @@ export default function App() {
 				</section>
 				<section className={styles.panel}>
 					<CategoryPicker flags={flags} onChange={onFlagsChange} />
-					<button type="button" onClick={() => startRound()}>
-						New round
-					</button>
+					<ControlShell>
+						<button type="button" onClick={() => startRound()}>
+							New round
+						</button>
+					</ControlShell>
 					{session ? (
 						<p className={styles.score}>
 							Item {session.currentIndex + 1}/
@@ -212,9 +215,11 @@ export default function App() {
 					/>
 					{feedback ? <p>{feedback}</p> : null}
 					{phase === 'finished' ? (
-						<button type="button" onClick={() => startRound()}>
-							Play again
-						</button>
+						<ControlShell>
+							<button type="button" onClick={() => startRound()}>
+								Play again
+							</button>
+						</ControlShell>
 					) : null}
 				</section>
 			</main>

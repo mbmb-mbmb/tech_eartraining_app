@@ -32,3 +32,21 @@ export function parseCategoryFlags(input: string): CategoryFlags {
 	}
 	return flags
 }
+
+/**
+ * Toggle a category bit.
+ * ALL is exclusive: turning it on clears partials; turning a partial on clears ALL.
+ */
+export function toggleCategoryFlag(
+	flags: CategoryFlags,
+	bit: number,
+	on: boolean,
+): CategoryFlags {
+	if (bit === Category.ALL) {
+		return on ? Category.ALL : 0
+	}
+	if (on) {
+		return (flags & ~Category.ALL) | bit
+	}
+	return flags & ~bit
+}
