@@ -39,7 +39,7 @@ export function SetupModal({
 	const canStart = audioReady && flags !== 0 && !loading
 
 	return (
-		<Modal open={open} title="Setup">
+		<Modal open={open}>
 			<Upload disabled={loading} onFile={onFile} />
 			{loading ? <p>Decoding audio…</p> : null}
 			{!loading && fileName ? <p>Loaded: {fileName}</p> : null}

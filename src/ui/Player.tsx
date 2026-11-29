@@ -4,8 +4,7 @@ type PlayerProps = {
 	playing: boolean
 	bypass: boolean
 	canPlay: boolean
-	onPlay: () => void
-	onStop: () => void
+	onTogglePlay: () => void
 	onSetBypass: (bypass: boolean) => void
 }
 
@@ -13,35 +12,24 @@ export function Player({
 	playing,
 	bypass,
 	canPlay,
-	onPlay,
-	onStop,
+	onTogglePlay,
 	onSetBypass,
 }: PlayerProps) {
 	const wet = !bypass
 
 	return (
 		<div className="control-row">
-			<ControlShell role="group" aria-label="Transport">
+			<ControlShell aria-label="Transport">
 				<label className="label">
 					<input
-						type="radio"
-						name="transport"
+						type="checkbox"
 						checked={playing}
 						disabled={!canPlay}
 						onChange={() => {
-							if (canPlay) onPlay()
+							if (canPlay) onTogglePlay()
 						}}
 					/>
-					<span className="text">Play</span>
-				</label>
-				<label className="label">
-					<input
-						type="radio"
-						name="transport"
-						checked={!playing}
-						onChange={() => onStop()}
-					/>
-					<span className="text">Stop</span>
+					<span className="text">{playing ? 'Pause' : 'Play'}</span>
 				</label>
 			</ControlShell>
 

@@ -39,6 +39,7 @@ export class AudioEngine {
 		return { start: this.loopStart, end: this.loopEnd }
 	}
 
+	/** True while a source node exists (playing or paused). */
 	get isPlaying(): boolean {
 		return this.source !== null
 	}
@@ -96,12 +97,26 @@ export class AudioEngine {
 		this.loopStart = s
 		this.loopEnd = e
 
-		if (this.isPlaying) void this.play()
+		if (this.source) {
+			const wasPaused = this.ctx?.state === 'suspended'
+			void this.play(true).then(() => {
+				if (wasPaused) return this.pause()
+			})
+		}
 	}
 
-	async play(): Promise<void> {
+	/**
+	 * Start playback, or resume if paused.
+	 * Pass restart=true to force a fresh source (e.g. loop region change).
+	 */
+	async play(restart = false): Promise<void> {
 		if (!this.buffer) {
 			throw new Error('AudioEngine.play: no buffer loaded')
+		}
+
+		if (this.source && !restart) {
+			await this.ensureContext()
+			return
 		}
 
 		const ctx = await this.ensureContext()
@@ -138,6 +153,14 @@ export class AudioEngine {
 		}
 
 		source.start(0, this.loopStart)
+	}
+
+	/** Pause without tearing down the graph (AudioContext.suspend). */
+	async pause(): Promise<void> {
+		if (!this.ctx || !this.source) return
+		if (this.ctx.state === 'running') {
+			await this.ctx.suspend()
+		}
 	}
 
 	stop(): void {

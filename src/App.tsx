@@ -31,7 +31,6 @@ export default function App() {
 	const [error, setError] = useState<string | null>(null)
 	const [session, setSession] = useState<Session | null>(null)
 	const [phase, setPhase] = useState<ItemPhase>('listen')
-	const [feedback, setFeedback] = useState<string | null>(null)
 	const [duration, setDuration] = useState(0)
 	const [loopStart, setLoopStart] = useState(0)
 	const [loopEnd, setLoopEnd] = useState(0)
@@ -57,7 +56,6 @@ export default function App() {
 	function startRound(nextFlags: CategoryFlags = flags) {
 		try {
 			setError(null)
-			setFeedback(null)
 			setPhase('listen')
 			const s = createSession(nextFlags)
 			setSession(s)
@@ -107,10 +105,15 @@ export default function App() {
 		setLoopEnd(region.end)
 	}
 
-	async function onPlay() {
+	async function onTogglePlay() {
 		if (!audioReady || loading) return
 		try {
 			setError(null)
+			if (playing) {
+				await engine().pause()
+				setPlaying(false)
+				return
+			}
 			if (!session && flags !== 0) startRound(flags)
 			await engine().play()
 			setPlaying(true)
@@ -120,9 +123,10 @@ export default function App() {
 		}
 	}
 
-	function onStop() {
+	function onReset() {
 		engine().stop()
 		setPlaying(false)
+		startRound()
 	}
 
 	function onSetBypass(next: boolean) {
@@ -140,23 +144,16 @@ export default function App() {
 	function onGuess(id: ProcessId) {
 		if (!session || phase !== 'listen') return
 		const result = registerGuess(session, id)
-		const line = result.correct
-			? `Correct — ${result.answer}`
-			: `Wrong — it was ${result.answer}`
 
 		const advanced = nextExercise(result.session)
 		if (!advanced) {
 			setSession(result.session)
 			setPhase('finished')
-			setFeedback(
-				`${line}. Session done — score ${result.session.score}/${result.session.exercises.length}`,
-			)
 			engine().setBypass(true)
 			setBypass(true)
 			return
 		}
 
-		setFeedback(line)
 		setPhase('listen')
 		setSession(advanced)
 		applyCurrentProcess(advanced)
@@ -169,35 +166,23 @@ export default function App() {
 
 	return (
 		<div className={styles.root}>
-			<h1 className={styles.title}>TST — Technical Ear Training</h1>
+			<GameChrome
+				onOpenSetup={() => setSetupOpen(true)}
+				onOpenSettings={() => setSettingsOpen(true)}
+			/>
 			<main className={styles.main}>
-				<section className={styles.panel}>
-					<GameChrome
-						onOpenSetup={() => setSetupOpen(true)}
-						onOpenSettings={() => setSettingsOpen(true)}
-					/>
-				</section>
 				<section className={styles.panel}>
 					<Player
 						playing={playing}
 						bypass={bypass}
 						canPlay={canPlay}
-						onPlay={onPlay}
-						onStop={onStop}
+						onTogglePlay={onTogglePlay}
 						onSetBypass={onSetBypass}
 					/>
-					<p>
-						{!audioReady
-							? 'Open setup to upload a file'
-							: bypass
-								? 'Dry — switch to wet, then guess'
-								: 'Wet (processed) — compare, then guess'}
-					</p>
-					{error ? <p>{error}</p> : null}
 				</section>
 				<section className={styles.panel}>
 					<ControlShell>
-						<button type="button" onClick={() => startRound()}>
+						<button type="button" onClick={onReset}>
 							Reset
 						</button>
 					</ControlShell>
@@ -214,10 +199,9 @@ export default function App() {
 						disabled={!canGuess}
 						onGuess={onGuess}
 					/>
-					{feedback ? <p>{feedback}</p> : null}
 					{phase === 'finished' ? (
 						<ControlShell>
-							<button type="button" onClick={() => startRound()}>
+							<button type="button" onClick={onReset}>
 								Play again
 							</button>
 						</ControlShell>
