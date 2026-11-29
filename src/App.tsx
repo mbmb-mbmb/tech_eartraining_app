@@ -10,12 +10,12 @@ import {
 	registerGuess,
 	type Session,
 } from './game/session'
-import { CategoryPicker } from './ui/CategoryPicker'
 import { ChoiceList } from './ui/ChoiceList'
 import { ControlShell } from './ui/ControlShell'
-import { LoopTrim } from './ui/LoopTrim'
+import { GameChrome } from './ui/GameChrome'
 import { Player } from './ui/Player'
-import { Upload } from './ui/Upload'
+import { SettingsModal } from './ui/SettingsModal'
+import { SetupModal } from './ui/SetupModal'
 import styles from './styles/app.module.css'
 
 type ItemPhase = 'listen' | 'finished'
@@ -35,6 +35,8 @@ export default function App() {
 	const [duration, setDuration] = useState(0)
 	const [loopStart, setLoopStart] = useState(0)
 	const [loopEnd, setLoopEnd] = useState(0)
+	const [setupOpen, setSetupOpen] = useState(true)
+	const [settingsOpen, setSettingsOpen] = useState(false)
 
 	function engine(): AudioEngine {
 		if (!engineRef.current) engineRef.current = new AudioEngine()
@@ -129,6 +131,12 @@ export default function App() {
 		setBypass(next)
 	}
 
+	function onStartGame() {
+		if (!audioReady || loading || flags === 0) return
+		if (!session) startRound(flags)
+		setSetupOpen(false)
+	}
+
 	function onGuess(id: ProcessId) {
 		if (!session || phase !== 'listen') return
 		const result = registerGuess(session, id)
@@ -164,24 +172,10 @@ export default function App() {
 			<h1 className={styles.title}>TST — Technical Ear Training</h1>
 			<main className={styles.main}>
 				<section className={styles.panel}>
-					<Upload disabled={loading} onFile={onFile} />
-					{loading ? <p>Decoding audio…</p> : null}
-					{!loading && fileName ? <p>Loaded: {fileName}</p> : null}
-					{error ? <p>{error}</p> : null}
-				</section>
-				<section className={styles.panel}>
-					<CategoryPicker flags={flags} onChange={onFlagsChange} />
-					<ControlShell>
-						<button type="button" onClick={() => startRound()}>
-							New round
-						</button>
-					</ControlShell>
-					{session ? (
-						<p className={styles.score}>
-							Item {session.currentIndex + 1}/
-							{session.exercises.length} · score {session.score}
-						</p>
-					) : null}
+					<GameChrome
+						onOpenSetup={() => setSetupOpen(true)}
+						onOpenSettings={() => setSettingsOpen(true)}
+					/>
 				</section>
 				<section className={styles.panel}>
 					<Player
@@ -192,20 +186,27 @@ export default function App() {
 						onStop={onStop}
 						onSetBypass={onSetBypass}
 					/>
-					<LoopTrim
-						duration={duration}
-						start={loopStart}
-						end={loopEnd}
-						disabled={!audioReady || loading}
-						onChange={onLoopChange}
-					/>
 					<p>
 						{!audioReady
-							? 'Upload a file to enable playback'
+							? 'Open setup to upload a file'
 							: bypass
 								? 'Dry — switch to wet, then guess'
 								: 'Wet (processed) — compare, then guess'}
 					</p>
+					{error ? <p>{error}</p> : null}
+				</section>
+				<section className={styles.panel}>
+					<ControlShell>
+						<button type="button" onClick={() => startRound()}>
+							Reset
+						</button>
+					</ControlShell>
+					{session ? (
+						<p className={styles.score}>
+							Item {session.currentIndex + 1}/
+							{session.exercises.length} · score {session.score}
+						</p>
+					) : null}
 				</section>
 				<section className={styles.panel}>
 					<ChoiceList
@@ -223,6 +224,25 @@ export default function App() {
 					) : null}
 				</section>
 			</main>
+			<SetupModal
+				open={setupOpen}
+				flags={flags}
+				loading={loading}
+				audioReady={audioReady}
+				fileName={fileName}
+				error={error}
+				duration={duration}
+				loopStart={loopStart}
+				loopEnd={loopEnd}
+				onFile={onFile}
+				onFlagsChange={onFlagsChange}
+				onLoopChange={onLoopChange}
+				onStart={onStartGame}
+			/>
+			<SettingsModal
+				open={settingsOpen}
+				onClose={() => setSettingsOpen(false)}
+			/>
 		</div>
 	)
 }

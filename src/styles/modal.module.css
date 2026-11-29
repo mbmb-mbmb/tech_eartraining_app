@@ -1,0 +1,30 @@
+.overlay {
+	position: fixed;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--space-md);
+	background: color-mix(in srgb, black 65%, transparent);
+	z-index: 1000;
+}
+
+.panel {
+	width: min(100%, 42rem);
+	max-height: min(90vh, 44rem);
+	overflow: auto;
+	background: var(--color-bg);
+	color: var(--color-fg);
+	border: 1px solid color-mix(in srgb, var(--color-fg) 18%, transparent);
+	border-radius: 12px;
+	padding: var(--space-md);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-sm);
+}
+
+.title {
+	margin: 0;
+	font-size: 1.1rem;
+	font-weight: 700;
+}
