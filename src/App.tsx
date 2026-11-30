@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { AudioEngine } from './audio/engine'
+import { buildPeaks } from './audio/peaks'
 import { getProcess } from './audio/processes'
 import type { ProcessId } from './audio/types'
 import { Category, type CategoryFlags } from './game/categories'
@@ -14,11 +15,17 @@ import { ChoiceList } from './ui/ChoiceList'
 import { ControlShell } from './ui/ControlShell'
 import { GameChrome } from './ui/GameChrome'
 import { Player } from './ui/Player'
+import {
+	ProgressLeds,
+	type LedResult,
+} from './ui/ProgressLeds'
 import { SettingsModal } from './ui/SettingsModal'
 import { SetupModal } from './ui/SetupModal'
 import styles from './styles/app.module.css'
 
 type ItemPhase = 'listen' | 'finished'
+
+const PEAK_BINS = 600
 
 export default function App() {
 	const engineRef = useRef<AudioEngine | null>(null)
@@ -31,6 +38,8 @@ export default function App() {
 	const [error, setError] = useState<string | null>(null)
 	const [session, setSession] = useState<Session | null>(null)
 	const [phase, setPhase] = useState<ItemPhase>('listen')
+	const [results, setResults] = useState<LedResult[]>([])
+	const [peaks, setPeaks] = useState<Float32Array | null>(null)
 	const [duration, setDuration] = useState(0)
 	const [loopStart, setLoopStart] = useState(0)
 	const [loopEnd, setLoopEnd] = useState(0)
@@ -59,6 +68,7 @@ export default function App() {
 			setPhase('listen')
 			const s = createSession(nextFlags)
 			setSession(s)
+			setResults(Array.from({ length: s.exercises.length }, () => null))
 			applyCurrentProcess(s)
 		} catch (e) {
 			setError(e instanceof Error ? e.message : 'Could not start round')
@@ -74,21 +84,25 @@ export default function App() {
 		setLoading(true)
 		setAudioReady(false)
 		setError(null)
+		setPeaks(null)
 		engine().stop()
 		setPlaying(false)
 		try {
 			const eng = engine()
 			await eng.loadFile(file)
 			const region = eng.loopRegion
+			const buffer = eng.audioBuffer
 			setFileName(file.name)
 			setDuration(eng.duration)
 			setLoopStart(region.start)
 			setLoopEnd(region.end)
+			setPeaks(buffer ? buildPeaks(buffer, PEAK_BINS) : null)
 			setAudioReady(true)
 			if (!session && flags !== 0) startRound(flags)
 		} catch (e) {
 			setFileName(null)
 			setAudioReady(false)
+			setPeaks(null)
 			setDuration(0)
 			setLoopStart(0)
 			setLoopEnd(0)
@@ -144,6 +158,13 @@ export default function App() {
 	function onGuess(id: ProcessId) {
 		if (!session || phase !== 'listen') return
 		const result = registerGuess(session, id)
+		const index = session.currentIndex
+
+		setResults((prev) => {
+			const next = prev.slice()
+			next[index] = result.correct
+			return next
+		})
 
 		const advanced = nextExercise(result.session)
 		if (!advanced) {
@@ -187,10 +208,12 @@ export default function App() {
 						</button>
 					</ControlShell>
 					{session ? (
-						<p className={styles.score}>
-							Item {session.currentIndex + 1}/
-							{session.exercises.length} · score {session.score}
-						</p>
+						<ProgressLeds
+							total={session.exercises.length}
+							currentIndex={session.currentIndex}
+							results={results}
+							active={phase === 'listen'}
+						/>
 					) : null}
 				</section>
 				<section className={styles.panel}>
@@ -215,6 +238,7 @@ export default function App() {
 				audioReady={audioReady}
 				fileName={fileName}
 				error={error}
+				peaks={peaks}
 				duration={duration}
 				loopStart={loopStart}
 				loopEnd={loopEnd}

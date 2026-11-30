@@ -12,6 +12,7 @@ type SetupModalProps = {
 	audioReady: boolean
 	fileName: string | null
 	error: string | null
+	peaks: Float32Array | null
 	duration: number
 	loopStart: number
 	loopEnd: number
@@ -28,6 +29,7 @@ export function SetupModal({
 	audioReady,
 	fileName,
 	error,
+	peaks,
 	duration,
 	loopStart,
 	loopEnd,
@@ -42,9 +44,10 @@ export function SetupModal({
 		<Modal open={open}>
 			<Upload disabled={loading} onFile={onFile} />
 			{loading ? <p>Decoding audio…</p> : null}
-			{!loading && fileName ? <p>Loaded: {fileName}</p> : null}
 			{error ? <p>{error}</p> : null}
 			<LoopTrim
+				peaks={peaks}
+				fileName={fileName}
 				duration={duration}
 				start={loopStart}
 				end={loopEnd}
@@ -54,7 +57,7 @@ export function SetupModal({
 			<CategoryPicker flags={flags} onChange={onFlagsChange} />
 			<ControlShell>
 				<button type="button" disabled={!canStart} onClick={onStart}>
-					Start game
+					Start
 				</button>
 			</ControlShell>
 		</Modal>

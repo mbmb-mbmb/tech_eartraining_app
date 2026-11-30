@@ -11,7 +11,7 @@ export function GameChrome({ onOpenSetup, onOpenSettings }: GameChromeProps) {
 		<header className={styles.header}>
 			<ControlShell>
 				<button type="button" aria-label="Open setup" onClick={onOpenSetup}>
-					Menu
+					Setup
 				</button>
 			</ControlShell>
 			<ControlShell>

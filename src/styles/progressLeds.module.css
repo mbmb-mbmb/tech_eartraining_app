@@ -1,0 +1,72 @@
+/* Match .control-shell: 4px black rim, rounded face inside */
+.bar {
+	display: flex;
+	width: fit-content;
+	padding: 4px;
+	background-color: var(--control-shell);
+	border-radius: 10px;
+}
+
+.face {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.35rem;
+	padding: 0.35rem 0.45rem;
+	background: linear-gradient(
+		to bottom,
+		var(--control-face),
+		var(--control-face-edge)
+	);
+	background-color: var(--control-face);
+	border-top: 1px solid var(--control-border-top);
+	border-radius: 6px;
+}
+
+.led {
+	width: 1.35rem;
+	height: 2.1rem;
+	border-radius: 2px;
+	background: var(--control-face-deep);
+	border: 1px solid color-mix(in srgb, var(--control-shell) 55%, transparent);
+	box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.75);
+}
+
+.led[data-state='correct'] {
+	background: linear-gradient(to bottom, #7cff7c, #00c800 45%, #007a00);
+	border-color: #003300;
+	box-shadow:
+		0 0 8px #00ff66,
+		0 0 2px #a8ffb0,
+		inset 0 1px 0 color-mix(in srgb, white 45%, transparent);
+}
+
+.led[data-state='wrong'] {
+	background: linear-gradient(to bottom, #ff8a8a, #e00000 45%, #7a0000);
+	border-color: #330000;
+	box-shadow:
+		0 0 8px #ff2244,
+		0 0 2px #ffb0b0,
+		inset 0 1px 0 color-mix(in srgb, white 40%, transparent);
+}
+
+.led[data-state='current'] {
+	background: linear-gradient(to bottom, #ffe566, #ffcc00 45%, #b38600);
+	border-color: #4d3900;
+	box-shadow:
+		0 0 8px #ffcc00,
+		0 0 2px #ffe9a0,
+		inset 0 1px 0 color-mix(in srgb, white 45%, transparent);
+	animation: led-blink 0.85s steps(1, end) infinite;
+}
+
+@keyframes led-blink {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.18;
+		box-shadow: none;
+	}
+}

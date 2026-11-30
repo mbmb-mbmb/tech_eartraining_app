@@ -31,6 +31,10 @@ export class AudioEngine {
 		return this.buffer !== null
 	}
 
+	get audioBuffer(): AudioBuffer | null {
+		return this.buffer
+	}
+
 	get duration(): number {
 		return this.buffer?.duration ?? 0
 	}

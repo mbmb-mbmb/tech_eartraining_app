@@ -32,7 +32,3 @@
 	gap: var(--space-sm);
 	width: 100%;
 }
-
-.score {
-	font-variant-numeric: tabular-nums;
-}
