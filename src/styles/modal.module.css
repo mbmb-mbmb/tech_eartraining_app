@@ -23,6 +23,15 @@
 	gap: var(--space-sm);
 }
 
+.panelCentered {
+	align-items: center;
+	text-align: center;
+}
+
+.panelCentered > * {
+	max-width: 100%;
+}
+
 .title {
 	margin: 0;
 	font-size: 1.1rem;

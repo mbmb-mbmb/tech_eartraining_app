@@ -1,0 +1,9 @@
+:global(.control-shell).start {
+	width: 100%;
+}
+
+:global(.control-shell).start :global(button) {
+	width: 100%;
+	min-height: 48px;
+	padding-block: 0.75em;
+}

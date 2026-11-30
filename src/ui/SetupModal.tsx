@@ -4,6 +4,7 @@ import { ControlShell } from './ControlShell'
 import { LoopTrim } from './LoopTrim'
 import { Modal } from './Modal'
 import { Upload } from './Upload'
+import styles from '../styles/setupModal.module.css'
 
 type SetupModalProps = {
 	open: boolean
@@ -39,23 +40,26 @@ export function SetupModal({
 	onStart,
 }: SetupModalProps) {
 	const canStart = audioReady && flags !== 0 && !loading
+	const showWaveform = audioReady && peaks !== null && duration > 0
 
 	return (
-		<Modal open={open}>
+		<Modal open={open} centered>
 			<Upload disabled={loading} onFile={onFile} />
 			{loading ? <p>Decoding audio…</p> : null}
 			{error ? <p>{error}</p> : null}
-			<LoopTrim
-				peaks={peaks}
-				fileName={fileName}
-				duration={duration}
-				start={loopStart}
-				end={loopEnd}
-				disabled={!audioReady || loading}
-				onChange={onLoopChange}
-			/>
+			{showWaveform ? (
+				<LoopTrim
+					peaks={peaks}
+					fileName={fileName}
+					duration={duration}
+					start={loopStart}
+					end={loopEnd}
+					disabled={loading}
+					onChange={onLoopChange}
+				/>
+			) : null}
 			<CategoryPicker flags={flags} onChange={onFlagsChange} />
-			<ControlShell>
+			<ControlShell className={styles.start}>
 				<button type="button" disabled={!canStart} onClick={onStart}>
 					Start
 				</button>

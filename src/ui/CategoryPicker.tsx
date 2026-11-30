@@ -4,6 +4,7 @@ import {
 	type CategoryFlags,
 } from '../game/categories'
 import { ControlShell } from './ControlShell'
+import styles from '../styles/categoryPicker.module.css'
 
 type CategoryPickerProps = {
 	flags: CategoryFlags
@@ -21,14 +22,14 @@ export function CategoryPicker({ flags, onChange }: CategoryPickerProps) {
 	return (
 		<div className="control-row">
 			<ControlShell
-				className="control-shell--wrap"
+				className={styles.shell}
 				role="group"
 				aria-label="Categories"
 			>
 				{OPTIONS.map(({ bit, label }) => {
 					const on = (flags & bit) !== 0
 					return (
-						<label className="label label--wide" key={label}>
+						<label className="label" key={label}>
 							<input
 								type="checkbox"
 								checked={on}
