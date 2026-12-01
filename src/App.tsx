@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AudioEngine } from './audio/engine'
 import { buildPeaks } from './audio/peaks'
 import { getProcess } from './audio/processes'
@@ -11,8 +11,7 @@ import {
 	registerGuess,
 	type Session,
 } from './game/session'
-import { ChoiceList } from './ui/ChoiceList'
-import { ControlShell } from './ui/ControlShell'
+import { ChoiceList, type ChoiceFlash } from './ui/ChoiceList'
 import { GameChrome } from './ui/GameChrome'
 import { Player } from './ui/Player'
 import {
@@ -23,12 +22,14 @@ import { SettingsModal } from './ui/SettingsModal'
 import { SetupModal } from './ui/SetupModal'
 import styles from './styles/app.module.css'
 
-type ItemPhase = 'listen' | 'finished'
+type ItemPhase = 'listen' | 'reveal' | 'finished'
 
 const PEAK_BINS = 600
+const FLASH_MS = 900
 
 export default function App() {
 	const engineRef = useRef<AudioEngine | null>(null)
+	const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 	const [flags, setFlags] = useState<CategoryFlags>(Category.EQ_BOOSTS)
 	const [bypass, setBypass] = useState(true)
 	const [playing, setPlaying] = useState(false)
@@ -39,6 +40,9 @@ export default function App() {
 	const [session, setSession] = useState<Session | null>(null)
 	const [phase, setPhase] = useState<ItemPhase>('listen')
 	const [results, setResults] = useState<LedResult[]>([])
+	const [flashes, setFlashes] = useState<
+		Partial<Record<ProcessId, ChoiceFlash>>
+	>({})
 	const [peaks, setPeaks] = useState<Float32Array | null>(null)
 	const [duration, setDuration] = useState(0)
 	const [loopStart, setLoopStart] = useState(0)
@@ -46,9 +50,22 @@ export default function App() {
 	const [setupOpen, setSetupOpen] = useState(true)
 	const [settingsOpen, setSettingsOpen] = useState(false)
 
+	useEffect(() => {
+		return () => {
+			if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
+		}
+	}, [])
+
 	function engine(): AudioEngine {
 		if (!engineRef.current) engineRef.current = new AudioEngine()
 		return engineRef.current
+	}
+
+	function clearFlashTimer() {
+		if (flashTimerRef.current) {
+			clearTimeout(flashTimerRef.current)
+			flashTimerRef.current = null
+		}
 	}
 
 	function applyCurrentProcess(s: Session) {
@@ -64,6 +81,8 @@ export default function App() {
 
 	function startRound(nextFlags: CategoryFlags = flags) {
 		try {
+			clearFlashTimer()
+			setFlashes({})
 			setError(null)
 			setPhase('listen')
 			const s = createSession(nextFlags)
@@ -166,18 +185,31 @@ export default function App() {
 			return next
 		})
 
-		const advanced = nextExercise(result.session)
-		if (!advanced) {
-			setSession(result.session)
-			setPhase('finished')
-			engine().setBypass(true)
-			setBypass(true)
-			return
+		const nextFlashes: Partial<Record<ProcessId, ChoiceFlash>> = {
+			[result.answer]: 'correct',
 		}
+		if (!result.correct) nextFlashes[id] = 'wrong'
+		setFlashes(nextFlashes)
+		setPhase('reveal')
 
-		setPhase('listen')
-		setSession(advanced)
-		applyCurrentProcess(advanced)
+		clearFlashTimer()
+		flashTimerRef.current = setTimeout(() => {
+			flashTimerRef.current = null
+			setFlashes({})
+
+			const advanced = nextExercise(result.session)
+			if (!advanced) {
+				setSession(result.session)
+				setPhase('finished')
+				engine().setBypass(true)
+				setBypass(true)
+				return
+			}
+
+			setPhase('listen')
+			setSession(advanced)
+			applyCurrentProcess(advanced)
+		}, FLASH_MS)
 	}
 
 	const canPlay = audioReady && !loading
@@ -216,15 +248,9 @@ export default function App() {
 					<ChoiceList
 						choices={guessChoices}
 						disabled={!canGuess}
+						flashes={flashes}
 						onGuess={onGuess}
 					/>
-					{phase === 'finished' ? (
-						<ControlShell>
-							<button type="button" onClick={onReset}>
-								Play again
-							</button>
-						</ControlShell>
-					) : null}
 				</section>
 			</main>
 			<SetupModal

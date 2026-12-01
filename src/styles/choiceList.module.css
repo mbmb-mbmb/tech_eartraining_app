@@ -1,0 +1,65 @@
+.flashCorrect :global(button),
+.flashWrong :global(button) {
+	transition:
+		background 0.45s ease,
+		color 0.45s ease,
+		box-shadow 0.45s ease,
+		border-color 0.45s ease,
+		text-shadow 0.45s ease;
+}
+
+.flashCorrect :global(button) {
+	animation: flash-correct 0.9s ease forwards;
+}
+
+.flashWrong :global(button) {
+	animation: flash-wrong 0.9s ease forwards;
+}
+
+@keyframes flash-correct {
+	0% {
+		background: #00c800;
+		background-image: none;
+		color: #041404;
+		border-top-color: #7cff7c;
+		box-shadow: 0 0 12px #00ff66;
+		text-shadow: none;
+	}
+	100% {
+		background: linear-gradient(
+			to bottom,
+			var(--control-face),
+			var(--control-face-edge)
+		);
+		color: var(--control-text);
+		border-top-color: var(--control-border-top);
+		box-shadow: 0px 17px 5px 1px var(--control-shadow);
+		text-shadow:
+			-1px -1px 1px var(--control-text-highlight),
+			0px 2px 3px var(--control-text-shade);
+	}
+}
+
+@keyframes flash-wrong {
+	0% {
+		background: #e00000;
+		background-image: none;
+		color: #fff0f0;
+		border-top-color: #ff8a8a;
+		box-shadow: 0 0 12px #ff2244;
+		text-shadow: none;
+	}
+	100% {
+		background: linear-gradient(
+			to bottom,
+			var(--control-face),
+			var(--control-face-edge)
+		);
+		color: var(--control-text);
+		border-top-color: var(--control-border-top);
+		box-shadow: 0px 17px 5px 1px var(--control-shadow);
+		text-shadow:
+			-1px -1px 1px var(--control-text-highlight),
+			0px 2px 3px var(--control-text-shade);
+	}
+}
