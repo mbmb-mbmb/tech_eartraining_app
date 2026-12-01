@@ -1,15 +1,14 @@
-/* Equal-width latches: column size = widest label (inline-grid + 1fr). */
+/* 2×2 equal-width latches for mobile + desktop. */
 :global(.control-shell).shell {
-	display: inline-grid;
-	grid-auto-flow: column;
-	grid-auto-columns: 1fr;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	align-items: stretch;
 	width: 100%;
 }
 
 :global(.control-shell).shell :global(.label) {
 	width: auto;
-	min-width: max-content;
+	min-width: 0;
 	height: var(--control-height);
 	padding-inline: 14px;
 	box-sizing: border-box;
