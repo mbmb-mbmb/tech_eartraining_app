@@ -63,44 +63,26 @@ export function delayChannel(
 	return merger
 }
 
-/** Slapback: delay + feedback, mixed with dry. */
-export function slapDelay(
+/**
+ * Ableton-style delay: linear Dry/Wet crossfade, no feedback, no filter.
+ * At mix 0.5 → 0.5×dry + 0.5×delayed (not a parallel full-level add).
+ */
+export function dryWetDelay(
 	ctx: AudioContext,
 	source: AudioNode,
 	ms: number,
-	feedback: number,
+	mix = 0.5,
 ): GainNode {
 	const delay = ctx.createDelay(1)
 	delay.delayTime.value = ms / 1000
-	const fb = ctx.createGain()
-	fb.gain.value = feedback
-	const wet = ctx.createGain()
-	wet.gain.value = 0.5
-	const out = ctx.createGain()
-
-	source.connect(out)
-	source.connect(delay)
-	delay.connect(fb)
-	fb.connect(delay)
-	delay.connect(wet)
-	wet.connect(out)
-	return out
-}
-
-/** Comb: dry + short delayed tap. */
-export function combDelay(
-	ctx: AudioContext,
-	source: AudioNode,
-	ms: number,
-	mix: number,
-): GainNode {
-	const delay = ctx.createDelay(1)
-	delay.delayTime.value = ms / 1000
+	const dry = ctx.createGain()
+	dry.gain.value = 1 - mix
 	const wet = ctx.createGain()
 	wet.gain.value = mix
 	const out = ctx.createGain()
 
-	source.connect(out)
+	source.connect(dry)
+	dry.connect(out)
 	source.connect(delay)
 	delay.connect(wet)
 	wet.connect(out)

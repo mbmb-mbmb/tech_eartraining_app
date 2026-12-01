@@ -1,13 +1,8 @@
 import { delaySettings, panSettings } from '../processSettings'
 import type { ProcessDef } from '../types'
-import {
-	combDelay,
-	delayChannel,
-	slapDelay,
-	stereoPan,
-} from './helpers'
+import { delayChannel, dryWetDelay, stereoPan } from './helpers'
 
-const { shortMs, slapMs, slapFeedback, combMs, combMix } = delaySettings
+const { shortMs, slapMs, combMs, dryWet } = delaySettings
 
 export const delayProcesses: ProcessDef[] = [
 	{
@@ -50,12 +45,12 @@ export const delayProcesses: ProcessDef[] = [
 		id: 'SLAP32ms',
 		label: 'Slap 32 ms',
 		category: 'stereo',
-		apply: (ctx, src) => slapDelay(ctx, src, slapMs, slapFeedback),
+		apply: (ctx, src) => dryWetDelay(ctx, src, slapMs, dryWet),
 	},
 	{
 		id: 'COMB1ms',
 		label: 'Comb 1 ms',
 		category: 'stereo',
-		apply: (ctx, src) => combDelay(ctx, src, combMs, combMix),
+		apply: (ctx, src) => dryWetDelay(ctx, src, combMs, dryWet),
 	},
 ]

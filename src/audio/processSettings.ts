@@ -8,8 +8,21 @@ export const engineSettings = {
 	crossfadeMs: 30,
 } as const
 
+/** Live EQ Q — read at apply time via getEqQ(). */
+export const eqQRange = { min: 1, max: 6, default: 2 } as const
+
+let eqQ: number = eqQRange.default
+
+export function getEqQ(): number {
+	return eqQ
+}
+
+export function setEqQ(q: number): number {
+	eqQ = Math.min(eqQRange.max, Math.max(eqQRange.min, Math.round(q)))
+	return eqQ
+}
+
 export const eqSettings = {
-	Q: 2,
 	boostDb: 6,
 	cutDb: -6,
 	freqs: {
@@ -28,19 +41,17 @@ export const gainSettings = {
 } as const
 
 export const panSettings = {
-	/** StereoPannerNode pan: -1 left … +1 right */
-	left: -1,
-	right: 1,
+	/** StereoPannerNode pan: -1 left … +1 right. ±0.2 ≈ Ableton ±10. */
+	left: -0.2,
+	right: 0.2,
 } as const
 
 export const delaySettings = {
 	shortMs: 1,
 	slapMs: 32,
-	/** Slap feedback (0–1). */
-	slapFeedback: 0.35,
-	/** Comb: delayed tap mix level (linear). */
-	combMix: 0.7,
 	combMs: 1,
+	/** Ableton-style linear Dry/Wet at 50% (dry and wet each ×0.5). */
+	dryWet: 0.5,
 } as const
 
 export const stereoSettings = {

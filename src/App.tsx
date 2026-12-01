@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AudioEngine } from './audio/engine'
 import { buildPeaks } from './audio/peaks'
 import { getProcess } from './audio/processes'
+import { getEqQ, setEqQ } from './audio/processSettings'
 import type { ProcessId } from './audio/types'
 import { Category, type CategoryFlags } from './game/categories'
 import {
@@ -18,7 +19,6 @@ import {
 	ProgressLeds,
 	type LedResult,
 } from './ui/ProgressLeds'
-import { SettingsModal } from './ui/SettingsModal'
 import { SetupModal } from './ui/SetupModal'
 import styles from './styles/app.module.css'
 
@@ -48,7 +48,7 @@ export default function App() {
 	const [loopStart, setLoopStart] = useState(0)
 	const [loopEnd, setLoopEnd] = useState(0)
 	const [setupOpen, setSetupOpen] = useState(true)
-	const [settingsOpen, setSettingsOpen] = useState(false)
+	const [eqQ, setEqQState] = useState(getEqQ)
 
 	useEffect(() => {
 		return () => {
@@ -97,6 +97,15 @@ export default function App() {
 	function onFlagsChange(next: CategoryFlags) {
 		setFlags(next)
 		if (next !== 0) startRound(next)
+	}
+
+	function onEqQChange(q: number) {
+		const next = setEqQ(q)
+		setEqQState(next)
+		if (!session) return
+		const id = session.exercises[session.currentIndex]
+		const def = id ? getProcess(id) : undefined
+		if (def) engine().setProcess(def)
 	}
 
 	async function onFile(file: File) {
@@ -219,10 +228,7 @@ export default function App() {
 
 	return (
 		<div className={styles.root}>
-			<GameChrome
-				onOpenSetup={() => setSetupOpen(true)}
-				onOpenSettings={() => setSettingsOpen(true)}
-			/>
+			<GameChrome onOpenSetup={() => setSetupOpen(true)} />
 			<main className={styles.main}>
 				<section className={styles.panel}>
 					<Player
@@ -264,14 +270,12 @@ export default function App() {
 				duration={duration}
 				loopStart={loopStart}
 				loopEnd={loopEnd}
+				eqQ={eqQ}
 				onFile={onFile}
 				onFlagsChange={onFlagsChange}
 				onLoopChange={onLoopChange}
+				onEqQChange={onEqQChange}
 				onStart={onStartGame}
-			/>
-			<SettingsModal
-				open={settingsOpen}
-				onClose={() => setSettingsOpen(false)}
 			/>
 		</div>
 	)
