@@ -1,4 +1,5 @@
-import { ControlShell } from './ControlShell'
+import { LatchToggle } from './LatchToggle'
+import { ShellButton } from './ShellButton'
 import styles from '../styles/player.module.css'
 
 type PlayerProps = {
@@ -23,38 +24,29 @@ export function Player({
 	return (
 		<div className={styles.stack}>
 			<div className={styles.utils}>
-				<ControlShell className={styles.utilPlay} aria-label="Transport">
-					<label className="label">
-						<input
-							type="checkbox"
-							checked={playing}
-							disabled={!canPlay}
-							onChange={() => {
-								if (canPlay) onTogglePlay()
-							}}
-						/>
-						<span className="text">{playing ? 'Pause' : 'Play'}</span>
-					</label>
-				</ControlShell>
-
-				<ControlShell className={styles.utilReset}>
-					<button type="button" onClick={onReset}>
-						Reset
-					</button>
-				</ControlShell>
+				<LatchToggle
+					className={styles.utilPlay}
+					aria-label="Transport"
+					checked={playing}
+					disabled={!canPlay}
+					label={playing ? 'Pause' : 'Play'}
+					onChange={() => {
+						if (canPlay) onTogglePlay()
+					}}
+				/>
+				<ShellButton shellClassName={styles.utilReset} onClick={onReset}>
+					Reset
+				</ShellButton>
 			</div>
 
-			<ControlShell className={styles.ab} aria-label="Original or processed">
-				<label className="label">
-					<input
-						type="checkbox"
-						checked={wet}
-						disabled={!canPlay}
-						onChange={() => onSetBypass(!bypass)}
-					/>
-					<span className="text">{wet ? 'Processed' : 'Original'}</span>
-				</label>
-			</ControlShell>
+			<LatchToggle
+				className={styles.ab}
+				aria-label="Original or processed"
+				checked={wet}
+				disabled={!canPlay}
+				label={wet ? 'Processed' : 'Original'}
+				onChange={() => onSetBypass(!bypass)}
+			/>
 		</div>
 	)
 }

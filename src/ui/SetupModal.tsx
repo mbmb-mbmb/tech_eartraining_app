@@ -5,6 +5,7 @@ import { CategoryPicker } from './CategoryPicker'
 import { ControlShell } from './ControlShell'
 import { LoopTrim } from './LoopTrim'
 import { Modal } from './Modal'
+import { ShellButton } from './ShellButton'
 import { Upload } from './Upload'
 import styles from '../styles/setupModal.module.css'
 
@@ -132,11 +133,13 @@ export function SetupModal({
 					</div>
 				) : null}
 
-				<ControlShell className={styles.start}>
-					<button type="button" disabled={!canStart} onClick={onStart}>
-						Start
-					</button>
-				</ControlShell>
+				<ShellButton
+					shellClassName={styles.start}
+					disabled={!canStart}
+					onClick={onStart}
+				>
+					Start
+				</ShellButton>
 			</div>
 		</Modal>
 	)

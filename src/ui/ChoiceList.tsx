@@ -1,5 +1,5 @@
 import type { ProcessId } from '../audio/types'
-import { ControlShell } from './ControlShell'
+import { ShellButton } from './ShellButton'
 import styles from '../styles/choiceList.module.css'
 
 export type ChoiceFlash = 'correct' | 'wrong'
@@ -30,15 +30,13 @@ export function ChoiceList({
 
 				return (
 					<li key={id}>
-						<ControlShell className={shellClass}>
-							<button
-								type="button"
-								disabled={disabled}
-								onClick={() => onGuess(id)}
-							>
-								{id}
-							</button>
-						</ControlShell>
+						<ShellButton
+							shellClassName={shellClass}
+							disabled={disabled}
+							onClick={() => onGuess(id)}
+						>
+							{id}
+						</ShellButton>
 					</li>
 				)
 			})}

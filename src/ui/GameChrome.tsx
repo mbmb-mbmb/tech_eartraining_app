@@ -1,4 +1,4 @@
-import { ControlShell } from './ControlShell'
+import { ShellButton } from './ShellButton'
 import styles from '../styles/app.module.css'
 
 type GameChromeProps = {
@@ -8,11 +8,9 @@ type GameChromeProps = {
 export function GameChrome({ onOpenSetup }: GameChromeProps) {
 	return (
 		<header className={styles.header}>
-			<ControlShell>
-				<button type="button" aria-label="Open setup" onClick={onOpenSetup}>
-					Setup
-				</button>
-			</ControlShell>
+			<ShellButton aria-label="Open setup" onClick={onOpenSetup}>
+				Setup
+			</ShellButton>
 		</header>
 	)
 }

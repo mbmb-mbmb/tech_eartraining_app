@@ -1,6 +1,5 @@
 /** Process IDs aligned with TST_rand exercise enum. */
 export type ProcessId =
-	| 'BYPASS'
 	| 'EQ_BOOST_250'
 	| 'EQ_BOOST_500'
 	| 'EQ_BOOST_1K'

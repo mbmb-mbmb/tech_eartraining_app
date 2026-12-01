@@ -4,6 +4,7 @@ import {
 	type CategoryFlags,
 } from '../game/categories'
 import { ControlShell } from './ControlShell'
+import { LatchLabel } from './LatchToggle'
 import styles from '../styles/categoryPicker.module.css'
 
 type CategoryPickerProps = {
@@ -26,27 +27,16 @@ export function CategoryPicker({ flags, onChange }: CategoryPickerProps) {
 				role="group"
 				aria-label="Categories"
 			>
-				{OPTIONS.map(({ bit, label }) => {
-					const on = (flags & bit) !== 0
-					return (
-						<label className="label" key={label}>
-							<input
-								type="checkbox"
-								checked={on}
-								onChange={(e) => {
-									onChange(
-										toggleCategoryFlag(
-											flags,
-											bit,
-											e.target.checked,
-										),
-									)
-								}}
-							/>
-							<span className="text">{label}</span>
-						</label>
-					)
-				})}
+				{OPTIONS.map(({ bit, label }) => (
+					<LatchLabel
+						key={label}
+						checked={(flags & bit) !== 0}
+						label={label}
+						onChange={(on) =>
+							onChange(toggleCategoryFlag(flags, bit, on))
+						}
+					/>
+				))}
 			</ControlShell>
 		</div>
 	)

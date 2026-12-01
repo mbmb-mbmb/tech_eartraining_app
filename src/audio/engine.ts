@@ -1,3 +1,4 @@
+import { clamp } from '../util/math'
 import { engineSettings } from './processSettings'
 import type { ProcessDef } from './types'
 
@@ -228,8 +229,4 @@ export class AudioEngine {
 		this.dryGain.gain.linearRampToValueAtTime(dry, now + t)
 		this.wetGain.gain.linearRampToValueAtTime(wet, now + t)
 	}
-}
-
-function clamp(n: number, min: number, max: number): number {
-	return Math.min(max, Math.max(min, n))
 }

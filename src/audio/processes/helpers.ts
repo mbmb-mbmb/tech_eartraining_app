@@ -71,7 +71,7 @@ export function dryWetDelay(
 	ctx: AudioContext,
 	source: AudioNode,
 	ms: number,
-	mix = 0.5,
+	mix: number,
 ): GainNode {
 	const delay = ctx.createDelay(1)
 	delay.delayTime.value = ms / 1000
@@ -92,7 +92,7 @@ export function dryWetDelay(
 function midSideEncode(
 	ctx: AudioContext,
 	source: AudioNode,
-): { mid: GainNode; side: GainNode; splitter: ChannelSplitterNode } {
+): { mid: GainNode; side: GainNode } {
 	const splitter = ctx.createChannelSplitter(2)
 	source.connect(splitter)
 
@@ -116,7 +116,25 @@ function midSideEncode(
 	invR.connect(sideScale)
 	sideScale.connect(side)
 
-	return { mid, side, splitter }
+	return { mid, side }
+}
+
+/** Side only: S = (L-R)/2 — skips unused mid path. */
+function encodeSide(ctx: AudioContext, source: AudioNode): GainNode {
+	const splitter = ctx.createChannelSplitter(2)
+	source.connect(splitter)
+
+	const side = ctx.createGain()
+	const invR = ctx.createGain()
+	invR.gain.value = -1
+	const sideScale = ctx.createGain()
+	sideScale.gain.value = 0.5
+
+	splitter.connect(sideScale, 0)
+	splitter.connect(invR, 1)
+	invR.connect(sideScale)
+	sideScale.connect(side)
+	return side
 }
 
 function midSideDecode(
@@ -158,7 +176,7 @@ export function toMono(ctx: AudioContext, source: AudioNode): ChannelMergerNode 
 
 /** Side only, same on both speakers. */
 export function sideSolo(ctx: AudioContext, source: AudioNode): ChannelMergerNode {
-	const { side } = midSideEncode(ctx, source)
+	const side = encodeSide(ctx, source)
 	const merger = ctx.createChannelMerger(2)
 	side.connect(merger, 0, 0)
 	side.connect(merger, 0, 1)
@@ -167,7 +185,7 @@ export function sideSolo(ctx: AudioContext, source: AudioNode): ChannelMergerNod
 
 /** Side as stereo: L=S, R=-S. */
 export function sideStereo(ctx: AudioContext, source: AudioNode): ChannelMergerNode {
-	const { side } = midSideEncode(ctx, source)
+	const side = encodeSide(ctx, source)
 	const merger = ctx.createChannelMerger(2)
 	const inv = ctx.createGain()
 	inv.gain.value = -1

@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { ControlShell } from './ControlShell'
+import { ShellButton } from './ShellButton'
 
 type UploadProps = {
 	disabled?: boolean
@@ -23,15 +23,12 @@ export function Upload({ disabled = false, onFile }: UploadProps) {
 					e.target.value = ''
 				}}
 			/>
-			<ControlShell>
-				<button
-					type="button"
-					disabled={disabled}
-					onClick={() => inputRef.current?.click()}
-				>
-					Upload audio
-				</button>
-			</ControlShell>
+			<ShellButton
+				disabled={disabled}
+				onClick={() => inputRef.current?.click()}
+			>
+				Upload audio
+			</ShellButton>
 		</>
 	)
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { clamp } from '../util/math'
 import styles from '../styles/loopTrim.module.css'
 
 const MIN_LOOP = 0.05
@@ -168,8 +169,4 @@ export function LoopTrim({
 			</div>
 		</div>
 	)
-}
-
-function clamp(n: number, min: number, max: number): number {
-	return Math.min(max, Math.max(min, n))
 }

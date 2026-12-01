@@ -47,9 +47,9 @@ export const panSettings = {
 } as const
 
 export const delaySettings = {
+	/** 1 ms channel delay + comb tap. */
 	shortMs: 1,
 	slapMs: 32,
-	combMs: 1,
 	/** Ableton-style linear Dry/Wet at 50% (dry and wet each ×0.5). */
 	dryWet: 0.5,
 } as const
