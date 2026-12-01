@@ -1,4 +1,5 @@
 import { ControlShell } from './ControlShell'
+import styles from '../styles/player.module.css'
 
 type PlayerProps = {
 	playing: boolean
@@ -6,6 +7,7 @@ type PlayerProps = {
 	canPlay: boolean
 	onTogglePlay: () => void
 	onSetBypass: (bypass: boolean) => void
+	onReset: () => void
 }
 
 export function Player({
@@ -14,26 +16,35 @@ export function Player({
 	canPlay,
 	onTogglePlay,
 	onSetBypass,
+	onReset,
 }: PlayerProps) {
 	const wet = !bypass
 
 	return (
-		<div className="control-row">
-			<ControlShell aria-label="Transport">
-				<label className="label">
-					<input
-						type="checkbox"
-						checked={playing}
-						disabled={!canPlay}
-						onChange={() => {
-							if (canPlay) onTogglePlay()
-						}}
-					/>
-					<span className="text">{playing ? 'Pause' : 'Play'}</span>
-				</label>
-			</ControlShell>
+		<div className={styles.stack}>
+			<div className={styles.utils}>
+				<ControlShell aria-label="Transport">
+					<label className="label">
+						<input
+							type="checkbox"
+							checked={playing}
+							disabled={!canPlay}
+							onChange={() => {
+								if (canPlay) onTogglePlay()
+							}}
+						/>
+						<span className="text">{playing ? 'Pause' : 'Play'}</span>
+					</label>
+				</ControlShell>
 
-			<ControlShell aria-label="A/B">
+				<ControlShell className={styles.utilReset}>
+					<button type="button" onClick={onReset}>
+						Reset
+					</button>
+				</ControlShell>
+			</div>
+
+			<ControlShell className={styles.ab} aria-label="A/B">
 				<label className="label">
 					<input
 						type="checkbox"

@@ -199,23 +199,19 @@ export default function App() {
 						canPlay={canPlay}
 						onTogglePlay={onTogglePlay}
 						onSetBypass={onSetBypass}
+						onReset={onReset}
 					/>
 				</section>
-				<section className={styles.panel}>
-					<ControlShell>
-						<button type="button" onClick={onReset}>
-							Reset
-						</button>
-					</ControlShell>
-					{session ? (
+				{session ? (
+					<section className={`${styles.panel} ${styles.panelCenter}`}>
 						<ProgressLeds
 							total={session.exercises.length}
 							currentIndex={session.currentIndex}
 							results={results}
 							active={phase === 'listen'}
 						/>
-					) : null}
-				</section>
+					</section>
+				) : null}
 				<section className={styles.panel}>
 					<ChoiceList
 						choices={guessChoices}
