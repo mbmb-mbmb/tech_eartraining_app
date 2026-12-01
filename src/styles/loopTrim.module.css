@@ -1,15 +1,19 @@
 .shell {
 	width: 100%;
 	padding: 4px;
-	background-color: var(--control-shell);
-	border-radius: 10px;
+	background: var(--control-shell);
+	border: 1px solid var(--glass-border);
+	border-radius: 3px;
+	box-shadow: var(--glass-shadow);
+	backdrop-filter: blur(var(--control-blur));
+	-webkit-backdrop-filter: blur(var(--control-blur));
 }
 
 .face {
 	position: relative;
 	width: 100%;
 	height: 4.5rem;
-	border-radius: 6px;
+	border-radius: 2px;
 	background: linear-gradient(
 		to bottom,
 		var(--control-face),
@@ -47,9 +51,7 @@
 	font-size: 0.75rem;
 	font-weight: 800;
 	text-transform: uppercase;
-	text-shadow:
-		-1px -1px 1px var(--control-text-highlight),
-		0px 1px 2px var(--control-text-shade);
+	text-shadow: 0 1px 2px var(--control-text-shade);
 }
 
 .handle {

@@ -5,7 +5,9 @@
 	align-items: center;
 	justify-content: center;
 	padding: var(--space-md);
-	background: color-mix(in srgb, black 65%, transparent);
+	background: color-mix(in srgb, black 40%, transparent);
+	backdrop-filter: blur(4px);
+	-webkit-backdrop-filter: blur(4px);
 	z-index: 1000;
 }
 
@@ -13,10 +15,13 @@
 	width: min(100%, 42rem);
 	max-height: min(90vh, 44rem);
 	overflow: auto;
-	background: var(--color-bg);
 	color: var(--color-fg);
-	border: 1px solid color-mix(in srgb, var(--color-fg) 18%, transparent);
-	border-radius: 12px;
+	background: var(--glass-bg-strong);
+	border: 1px solid var(--glass-border);
+	border-radius: var(--glass-radius);
+	box-shadow: var(--glass-shadow);
+	backdrop-filter: blur(var(--glass-blur));
+	-webkit-backdrop-filter: blur(var(--glass-blur));
 	padding: var(--space-md);
 	display: flex;
 	flex-direction: column;

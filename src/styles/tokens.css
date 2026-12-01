@@ -1,22 +1,37 @@
 :root {
 	/* Page */
-	--color-bg: #212121;
+	--color-bg: #1a1d24;
 	--color-fg: #e8e8e8;
 	--color-accent: #cae2fd;
 
-	/* Controls — change --control-face to recolor raised state */
-	--control-shell: #000000;
-	--control-face: #888888;
-	--control-face-edge: color-mix(in srgb, var(--control-face) 65%, black);
-	--control-face-deep: #1d1d1d;
-	--control-border-top: color-mix(in srgb, var(--control-face) 70%, white);
-	--control-text: #000000;
-	--control-text-on: rgb(202, 226, 253);
+	/* Animated mesh accents (cool slate / teal — not purple) */
+	--mesh-a: #3d5a73;
+	--mesh-b: #2a6b6b;
+	--mesh-c: #4a5568;
+	--mesh-d: #cae2fd;
+
+	/* Frosted glass surfaces */
+	--glass-bg: rgba(255, 255, 255, 0.1);
+	--glass-bg-strong: rgba(255, 255, 255, 0.14);
+	--glass-border: rgba(255, 255, 255, 0.22);
+	--glass-blur: 14px;
+	--glass-radius: 6px;
+	--glass-shadow: 0 4px 30px rgba(0, 0, 0, 0.28);
+
+	/* Controls — frosted glass faces (still opaque enough to read) */
+	--control-shell: rgba(0, 0, 0, 0.28);
+	--control-face: rgba(255, 255, 255, 0.16);
+	--control-face-edge: rgba(255, 255, 255, 0.08);
+	--control-face-deep: rgba(0, 0, 0, 0.42);
+	--control-border-top: rgba(255, 255, 255, 0.35);
+	--control-text: #f2f5f8;
+	--control-text-on: var(--color-accent);
 	--control-glow: var(--color-accent);
 	--control-glow-soft: #cae2fd63;
-	--control-shadow: rgba(0, 0, 0, 0.2);
-	--control-text-highlight: rgb(224, 224, 224, 0.1);
-	--control-text-shade: rgb(0, 0, 0, 0.3);
+	--control-shadow: rgba(0, 0, 0, 0.22);
+	--control-text-highlight: rgba(255, 255, 255, 0.2);
+	--control-text-shade: rgba(0, 0, 0, 0.35);
+	--control-blur: 10px;
 
 	--space-xs: 0.25rem;
 	--space-sm: 0.5rem;
@@ -31,21 +46,90 @@
 	box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+	min-height: 100%;
+}
+
 body {
 	margin: 0;
 	font-family: var(--font-body);
 	background: var(--color-bg);
 	color: var(--color-fg);
+	overflow-x: hidden;
 }
 
-/* Black outline frame — radios and plain buttons */
+/* Alive gradient mesh behind frosted glass */
+body::before {
+	content: '';
+	position: fixed;
+	inset: -25%;
+	z-index: -1;
+	background:
+		radial-gradient(
+			ellipse 55% 45% at 18% 28%,
+			color-mix(in srgb, var(--mesh-a) 70%, transparent),
+			transparent 60%
+		),
+		radial-gradient(
+			ellipse 50% 55% at 82% 18%,
+			color-mix(in srgb, var(--mesh-b) 65%, transparent),
+			transparent 62%
+		),
+		radial-gradient(
+			ellipse 60% 50% at 58% 82%,
+			color-mix(in srgb, var(--mesh-c) 55%, transparent),
+			transparent 65%
+		),
+		radial-gradient(
+			ellipse 40% 35% at 12% 88%,
+			color-mix(in srgb, var(--mesh-d) 22%, transparent),
+			transparent 55%
+		),
+		var(--color-bg);
+	animation: mesh-drift 32s ease-in-out infinite alternate;
+	will-change: transform;
+}
+
+@keyframes mesh-drift {
+	0% {
+		transform: translate3d(0, 0, 0) scale(1);
+	}
+	50% {
+		transform: translate3d(3%, -2%, 0) scale(1.06);
+	}
+	100% {
+		transform: translate3d(-4%, 3%, 0) scale(1.1);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body::before {
+		animation: none;
+	}
+}
+
+/* Shared frosted glass recipe */
+.glass {
+	background: var(--glass-bg);
+	border: 1px solid var(--glass-border);
+	border-radius: var(--glass-radius);
+	box-shadow: var(--glass-shadow);
+	backdrop-filter: blur(var(--glass-blur));
+	-webkit-backdrop-filter: blur(var(--glass-blur));
+}
+
+/* Controls — glass faces only (no outer frame ring) */
 .control-shell {
 	display: flex;
 	align-items: center;
-	gap: 2px;
-	background-color: var(--control-shell);
-	padding: 4px;
-	border-radius: 10px;
+	gap: var(--space-xs);
+	background: transparent;
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	box-shadow: none;
 	width: fit-content;
 }
 
@@ -53,58 +137,35 @@ body {
 	display: none;
 }
 
-/* Shared raised surface (segment labels + buttons in a shell) */
 .control-shell .label,
 .control-shell > button {
-	background: linear-gradient(
-		to bottom,
-		var(--control-face),
-		var(--control-face-edge)
-	);
-	background-color: var(--control-face);
-	border: none;
-	border-top: 1px solid var(--control-border-top);
-	border-radius: 0;
+	background: var(--control-face);
+	border: 1px solid var(--glass-border);
+	border-radius: 3px;
 	color: var(--control-text);
 	font-family: inherit;
 	font-size: 15px;
 	font-weight: 800;
 	line-height: 1.2;
 	text-transform: uppercase;
-	text-shadow:
-		-1px -1px 1px var(--control-text-highlight),
-		0px 2px 3px var(--control-text-shade);
+	text-shadow: none;
 	cursor: pointer;
-	transition: all 0.1s linear;
-	box-shadow: 0px 17px 5px 1px var(--control-shadow);
-}
-
-.control-shell .label:first-child,
-.control-shell > button:first-child {
-	border-top-left-radius: 6px;
-	border-bottom-left-radius: 6px;
-}
-
-.control-shell .label:last-child,
-.control-shell > button:last-child {
-	border-top-right-radius: 6px;
-	border-bottom-right-radius: 6px;
+	transition:
+		background 0.12s linear,
+		color 0.12s linear,
+		border-color 0.12s linear;
+	box-shadow: none;
+	backdrop-filter: blur(var(--control-blur));
+	-webkit-backdrop-filter: blur(var(--control-blur));
 }
 
 .control-shell .label:has(input:checked),
 .control-shell > button:active:not(:disabled) {
-	box-shadow: 0px 17px 5px 1px transparent;
-	background: linear-gradient(
-		to bottom,
-		var(--control-face-deep),
-		var(--control-face-deep)
-	);
-	border-top: none;
+	background: var(--control-face-deep);
+	border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
 	color: var(--control-text-on);
-	text-shadow: 0px 0px 12px var(--control-glow);
 }
 
-/* Radio / latch segments (from Uiverse.io by m1her) */
 .control-shell .label {
 	width: 84px;
 	height: 48px;
@@ -114,6 +175,7 @@ body {
 	justify-content: center;
 	padding: 6px;
 	position: relative;
+	box-sizing: border-box;
 }
 
 .control-shell .label.label--wide {
@@ -131,48 +193,14 @@ body {
 	flex-wrap: wrap;
 }
 
-.control-shell .label::before {
-	content: '';
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
-	width: 103%;
-	height: 100%;
-	border-radius: 10px;
-	background: linear-gradient(
-		to bottom,
-		transparent 10%,
-		transparent,
-		transparent 90%
-	);
-	transition: all 0.1s linear;
-	z-index: -1;
-}
-
-.control-shell .label:has(input:checked)::before {
-	background: linear-gradient(
-		to bottom,
-		transparent 10%,
-		var(--control-glow-soft),
-		transparent 90%
-	);
-}
-
 .control-shell .label .text {
 	color: inherit;
 	font-size: inherit;
 	font-weight: inherit;
-	line-height: 12px;
+	line-height: 1.15;
 	padding: 0;
 	text-transform: inherit;
-	text-shadow: inherit;
-	transition: all 0.1s linear;
-}
-
-.control-shell .label input:checked + .text {
-	color: var(--control-text-on);
-	text-shadow: 0px 0px 12px var(--control-glow);
+	text-shadow: none;
 }
 
 .control-shell .label:has(input:disabled),
@@ -188,7 +216,7 @@ body {
 }
 
 .control-shell > button:hover:not(:disabled) {
-	filter: brightness(1.05);
+	background: color-mix(in srgb, var(--control-face) 70%, white 12%);
 }
 
 .control-row {

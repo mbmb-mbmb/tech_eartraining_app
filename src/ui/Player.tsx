@@ -44,7 +44,7 @@ export function Player({
 				</ControlShell>
 			</div>
 
-			<ControlShell className={styles.ab} aria-label="A/B">
+			<ControlShell className={styles.ab} aria-label="Original or processed">
 				<label className="label">
 					<input
 						type="checkbox"
@@ -52,7 +52,7 @@ export function Player({
 						disabled={!canPlay}
 						onChange={() => onSetBypass(!bypass)}
 					/>
-					<span className="text">{wet ? 'Wet' : 'Dry'}</span>
+					<span className="text">{wet ? 'Processed' : 'Original'}</span>
 				</label>
 			</ControlShell>
 		</div>

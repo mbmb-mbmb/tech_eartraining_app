@@ -21,7 +21,7 @@
 	padding-inline: 1.1em;
 }
 
-/* Dry/Wet hero */
+/* Original / Processed hero */
 :global(.control-shell).ab {
 	width: 100%;
 }
