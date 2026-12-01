@@ -48,59 +48,49 @@
 	align-items: center;
 }
 
-/* Phone / short landscape: controls left, options right. */
-@media (orientation: landscape) and (max-height: 500px) {
-	.root {
-		height: 100dvh;
-		min-height: 100dvh;
-		max-height: 100dvh;
-		overflow: hidden;
-	}
+/* short landscape via useShortLandscapeAttr → html[data-layout=short-landscape] */
+:global(html[data-layout='short-landscape']) .root {
+	height: 100svh;
+	overflow: hidden;
+}
 
-	.header {
-		flex-shrink: 0;
-		padding-block: 0.35rem;
-	}
+:global(html[data-layout='short-landscape']) .header {
+	flex-shrink: 0;
+	padding-block: 0.35rem;
+}
 
-	.main {
-		display: grid;
-		grid-template-columns: minmax(11rem, 0.95fr) minmax(0, 1.25fr);
-		grid-template-rows: 1fr auto;
-		grid-template-areas:
-			'controls choices'
-			'progress choices';
-		align-content: stretch;
-		align-items: center;
-		justify-items: stretch;
-		gap: var(--space-sm) var(--space-md);
-		width: min(100% - 1rem, 56rem);
-		margin: var(--space-sm) auto;
-		padding: var(--space-sm) var(--space-md);
-		min-height: 0;
-		overflow: hidden;
-	}
+:global(html[data-layout='short-landscape']) .main {
+	display: grid;
+	grid-template-columns: minmax(11rem, 0.95fr) minmax(0, 1.25fr);
+	grid-template-rows: 1fr auto;
+	grid-template-areas:
+		'controls choices'
+		'progress choices';
+	align-items: center;
+	gap: var(--space-sm) var(--space-md);
+	width: min(100% - 1rem, 56rem);
+	margin: var(--space-sm) auto;
+	padding: var(--space-sm) var(--space-md);
+	min-height: 0;
+	overflow: hidden;
+}
 
-	.controls {
-		grid-area: controls;
-		align-self: center;
-		min-width: 0;
-	}
+:global(html[data-layout='short-landscape']) .main > * {
+	min-width: 0;
+}
 
-	.progress {
-		grid-area: progress;
-		align-self: end;
-		min-width: 0;
-	}
+:global(html[data-layout='short-landscape']) .controls {
+	grid-area: controls;
+}
 
-	.choices {
-		grid-area: choices;
-		align-self: center;
-		min-width: 0;
-		max-height: 100%;
-		overflow: auto;
-	}
+:global(html[data-layout='short-landscape']) .progress {
+	grid-area: progress;
+	align-self: end;
+}
 
-	.choices :global(.control-list) {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
+:global(html[data-layout='short-landscape']) .choices {
+	grid-area: choices;
+	align-self: stretch;
+	min-height: 0;
+	overflow: auto;
 }

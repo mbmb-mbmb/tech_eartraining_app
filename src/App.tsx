@@ -20,6 +20,7 @@ import {
 	type LedResult,
 } from './ui/ProgressLeds'
 import { SetupModal } from './ui/SetupModal'
+import { useShortLandscapeAttr } from './ui/useShortLandscape'
 import styles from './styles/app.module.css'
 
 type ItemPhase = 'listen' | 'reveal' | 'finished'
@@ -49,6 +50,8 @@ export default function App() {
 	const [loopEnd, setLoopEnd] = useState(0)
 	const [setupOpen, setSetupOpen] = useState(true)
 	const [eqQ, setEqQState] = useState(getEqQ)
+
+	useShortLandscapeAttr()
 
 	useEffect(() => {
 		return () => {

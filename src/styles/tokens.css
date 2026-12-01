@@ -34,6 +34,9 @@
 	--control-text-shade: rgba(0, 0, 0, 0.35);
 	--control-blur: 10px;
 	--control-height: 48px;
+	--control-height-compact: 40px;
+	--control-height-hero: 72px;
+	--control-height-hero-compact: 52px;
 	--control-face-accent: #e5f5e0;
 	--control-face-accent-border: color-mix(in srgb, #e5f5e0 70%, var(--color-accent-hero));
 	/* Opaque pale mint — bright, not muddy; quieter than hero neon */
@@ -260,4 +263,9 @@ body::before {
 	.control-list {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
+}
+
+/* Driven by useShortLandscapeAttr — keep option grid 2-col on short landscape. */
+html[data-layout='short-landscape'] .control-list {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
