@@ -1,9 +1,66 @@
+.upload :global(.control-shell) {
+	width: 100%;
+}
+
+.upload :global(.control-shell > button) {
+	width: 100%;
+	height: var(--control-height);
+	min-height: var(--control-height);
+	padding-block: 0;
+	background: var(--control-face-accent);
+	border-color: var(--control-face-accent-border);
+	color: #000;
+}
+
+.upload :global(.control-shell > button:hover:not(:disabled)) {
+	background: color-mix(in srgb, var(--control-face-accent) 85%, white);
+	color: #000;
+}
+
+.upload :global(.control-shell > button:active:not(:disabled)) {
+	background: var(--control-face-deep);
+	border-color: color-mix(in srgb, var(--color-accent-hero) 55%, transparent);
+	color: var(--control-text-on);
+}
+
+.categories {
+	width: 100%;
+}
+
+.categories :global(.control-row) {
+	width: 100%;
+}
+
+.categories :global(.control-shell).shell {
+	width: 100%;
+}
+
+.categories :global(.control-shell).shell :global(.label) {
+	height: var(--control-height);
+}
+
 :global(.control-shell).start {
 	width: 100%;
 }
 
 :global(.control-shell).start :global(button) {
 	width: 100%;
-	min-height: 48px;
-	padding-block: 0.75em;
+	height: 72px;
+	min-height: 72px;
+	padding-inline: 1rem;
+	font-size: 1.05rem;
+	background: var(--control-face-accent-soft);
+	border-color: var(--control-face-accent-soft-border);
+	color: #000;
+}
+
+:global(.control-shell).start :global(button:hover:not(:disabled)) {
+	background: color-mix(in srgb, var(--control-face-accent-soft) 88%, white);
+	color: #000;
+}
+
+:global(.control-shell).start :global(button:active:not(:disabled)) {
+	background: var(--control-face-deep);
+	border-color: color-mix(in srgb, var(--color-accent-hero) 40%, transparent);
+	color: var(--control-text-on);
 }

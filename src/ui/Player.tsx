@@ -23,7 +23,7 @@ export function Player({
 	return (
 		<div className={styles.stack}>
 			<div className={styles.utils}>
-				<ControlShell aria-label="Transport">
+				<ControlShell className={styles.utilPlay} aria-label="Transport">
 					<label className="label">
 						<input
 							type="checkbox"

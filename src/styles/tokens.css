@@ -3,6 +3,7 @@
 	--color-bg: #1a1d24;
 	--color-fg: #e8e8e8;
 	--color-accent: #cae2fd;
+	--color-accent-hero: #39ff14;
 
 	/* Animated mesh accents (cool slate / teal — not purple) */
 	--mesh-a: #3d5a73;
@@ -32,6 +33,13 @@
 	--control-text-highlight: rgba(255, 255, 255, 0.2);
 	--control-text-shade: rgba(0, 0, 0, 0.35);
 	--control-blur: 10px;
+	--control-height: 48px;
+	--control-face-accent: #e5f5e0;
+	--control-face-accent-border: color-mix(in srgb, #e5f5e0 70%, var(--color-accent-hero));
+	/* Opaque pale mint — bright, not muddy; quieter than hero neon */
+	--control-face-accent-soft: color-mix(in srgb, var(--color-accent-hero) 22%, white 78%);
+	--control-face-accent-soft-border: color-mix(in srgb, var(--color-accent-hero) 40%, white 60%);
+	--control-text-on-accent-soft: #102410;
 
 	--space-xs: 0.25rem;
 	--space-sm: 0.5rem;
@@ -168,7 +176,7 @@ body::before {
 
 .control-shell .label {
 	width: 84px;
-	height: 48px;
+	height: var(--control-height);
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -212,7 +220,7 @@ body::before {
 .control-shell > button {
 	appearance: none;
 	padding: 0.85em 1.25em;
-	min-height: 52px;
+	min-height: var(--control-height);
 }
 
 .control-shell > button:hover:not(:disabled) {

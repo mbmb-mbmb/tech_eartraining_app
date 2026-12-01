@@ -4,12 +4,13 @@
 	grid-auto-flow: column;
 	grid-auto-columns: 1fr;
 	align-items: stretch;
+	width: 100%;
 }
 
 :global(.control-shell).shell :global(.label) {
 	width: auto;
 	min-width: max-content;
-	height: 48px;
+	height: var(--control-height);
 	padding-inline: 14px;
 	box-sizing: border-box;
 }

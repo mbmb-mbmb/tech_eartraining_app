@@ -44,7 +44,9 @@ export function SetupModal({
 
 	return (
 		<Modal open={open} centered>
-			<Upload disabled={loading} onFile={onFile} />
+			<div className={styles.upload}>
+				<Upload disabled={loading} onFile={onFile} />
+			</div>
 			{loading ? <p>Decoding audio…</p> : null}
 			{error ? <p>{error}</p> : null}
 			{showWaveform ? (
@@ -58,7 +60,9 @@ export function SetupModal({
 					onChange={onLoopChange}
 				/>
 			) : null}
-			<CategoryPicker flags={flags} onChange={onFlagsChange} />
+			<div className={styles.categories}>
+				<CategoryPicker flags={flags} onChange={onFlagsChange} />
+			</div>
 			<ControlShell className={styles.start}>
 				<button type="button" disabled={!canStart} onClick={onStart}>
 					Start

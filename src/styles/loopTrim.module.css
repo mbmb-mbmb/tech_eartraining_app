@@ -1,29 +1,26 @@
 .shell {
 	width: 100%;
-	padding: 4px;
-	background: var(--control-shell);
-	border: 1px solid var(--glass-border);
-	border-radius: 3px;
-	box-shadow: var(--glass-shadow);
-	backdrop-filter: blur(var(--control-blur));
-	-webkit-backdrop-filter: blur(var(--control-blur));
+	height: calc(var(--control-height) * 2);
+	padding: 0;
+	background: transparent;
+	border: none;
+	border-radius: 0;
+	box-shadow: none;
 }
 
 .face {
 	position: relative;
 	width: 100%;
-	height: 4.5rem;
-	border-radius: 2px;
-	background: linear-gradient(
-		to bottom,
-		var(--control-face),
-		var(--control-face-edge)
-	);
-	background-color: var(--control-face);
-	border-top: 1px solid var(--control-border-top);
+	height: calc(var(--control-height) * 2);
+	border-radius: 3px;
+	background: var(--control-face);
+	border: 1px solid var(--glass-border);
 	overflow: hidden;
 	touch-action: none;
 	user-select: none;
+	box-sizing: border-box;
+	backdrop-filter: blur(var(--control-blur));
+	-webkit-backdrop-filter: blur(var(--control-blur));
 }
 
 .face[data-disabled='true'] {
@@ -39,9 +36,9 @@
 
 .fileName {
 	position: absolute;
-	top: 0.35rem;
-	left: 0.5rem;
-	right: 0.5rem;
+	top: 0.2rem;
+	left: 0.45rem;
+	right: 0.45rem;
 	z-index: 1;
 	overflow: hidden;
 	text-overflow: ellipsis;
