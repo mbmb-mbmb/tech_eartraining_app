@@ -230,7 +230,7 @@ export default function App() {
 		<div className={styles.root}>
 			<GameChrome onOpenSetup={() => setSetupOpen(true)} />
 			<main className={styles.main}>
-				<section className={styles.panel}>
+				<section className={`${styles.panel} ${styles.controls}`}>
 					<Player
 						playing={playing}
 						bypass={bypass}
@@ -241,7 +241,9 @@ export default function App() {
 					/>
 				</section>
 				{session ? (
-					<section className={`${styles.panel} ${styles.panelCenter}`}>
+					<section
+						className={`${styles.panel} ${styles.panelCenter} ${styles.progress}`}
+					>
 						<ProgressLeds
 							total={session.exercises.length}
 							currentIndex={session.currentIndex}
@@ -250,7 +252,7 @@ export default function App() {
 						/>
 					</section>
 				) : null}
-				<section className={styles.panel}>
+				<section className={`${styles.panel} ${styles.choices}`}>
 					<ChoiceList
 						choices={guessChoices}
 						disabled={!canGuess}

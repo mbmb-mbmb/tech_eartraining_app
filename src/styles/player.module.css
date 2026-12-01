@@ -59,3 +59,23 @@
 	border-color: color-mix(in srgb, var(--color-accent-hero) 40%, transparent);
 	color: var(--control-text-on);
 }
+
+@media (orientation: landscape) and (max-height: 500px) {
+	.stack {
+		gap: var(--space-sm);
+	}
+
+	.utils {
+		gap: var(--space-sm);
+	}
+
+	:global(.control-shell).utilReset :global(button) {
+		min-height: 40px;
+		padding-block: 0.45em;
+	}
+
+	:global(.control-shell).ab :global(.label) {
+		height: 52px;
+		min-height: 52px;
+	}
+}
