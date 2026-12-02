@@ -118,7 +118,6 @@ export function SetupModal({
 
 				{settingsOpen ? (
 					<div className={styles.settings}>
-						<p className={styles.settingsTitle}>Settings</p>
 						<div className={styles.settingRow}>
 							<p className={styles.settingLabel}>Q-value</p>
 							<ControlShell
