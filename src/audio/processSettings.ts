@@ -11,6 +11,9 @@ export const engineSettings = {
 /** Live EQ Q — read at apply time via getEqQ(). */
 export const eqQRange = { min: 1, max: 6, default: 2 } as const
 
+export const EQ_Q_VALUES = [1, 2, 3, 4, 5, 6] as const
+export type EqQValue = (typeof EQ_Q_VALUES)[number]
+
 let eqQ: number = eqQRange.default
 
 export function getEqQ(): number {

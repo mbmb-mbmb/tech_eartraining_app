@@ -3,7 +3,9 @@ import type { ProcessId } from '../audio/types'
 import { sampleN } from '../util/math'
 import { Category, type CategoryFlags } from './categories'
 
-export const NUM_EXERCISES = 5
+export const EXERCISE_COUNTS = [5, 10] as const
+export type ExerciseCount = (typeof EXERCISE_COUNTS)[number]
+export const DEFAULT_EXERCISES: ExerciseCount = 5
 
 export type Session = {
 	exercises: ProcessId[]
@@ -26,7 +28,7 @@ export function choicesFromCategories(flags: CategoryFlags): ProcessId[] {
 /** Unique random picks via shuffle; clamps to pool size. */
 export function pickExercises(
 	choices: ProcessId[],
-	count: number = NUM_EXERCISES,
+	count: number = DEFAULT_EXERCISES,
 	random: () => number = Math.random,
 ): ProcessId[] {
 	if (choices.length === 0) {
@@ -35,13 +37,16 @@ export function pickExercises(
 	return sampleN(choices, count, random)
 }
 
-export function createSession(flags: CategoryFlags): Session {
+export function createSession(
+	flags: CategoryFlags,
+	count: number = DEFAULT_EXERCISES,
+): Session {
 	const choices = choicesFromCategories(flags)
 	if (choices.length === 0) {
 		throw new Error('createSession: no categories selected')
 	}
 	return {
-		exercises: pickExercises(choices),
+		exercises: pickExercises(choices, count),
 		currentIndex: 0,
 		score: 0,
 	}

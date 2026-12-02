@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react'
-import { eqQRange } from '../audio/processSettings'
+import { EQ_Q_VALUES } from '../audio/processSettings'
 import type { CategoryFlags } from '../game/categories'
+import {
+	EXERCISE_COUNTS,
+	type ExerciseCount,
+} from '../game/session'
 import { CategoryPicker } from './CategoryPicker'
 import { ControlShell } from './ControlShell'
+import { LatchLabel } from './LatchToggle'
 import { LoopTrim } from './LoopTrim'
 import { Modal } from './Modal'
 import { ShellButton } from './ShellButton'
@@ -21,10 +26,12 @@ type SetupModalProps = {
 	loopStart: number
 	loopEnd: number
 	eqQ: number
+	exerciseCount: ExerciseCount
 	onFile: (file: File) => void
 	onFlagsChange: (flags: CategoryFlags) => void
 	onLoopChange: (start: number, end: number) => void
 	onEqQChange: (q: number) => void
+	onExerciseCountChange: (count: ExerciseCount) => void
 	onStart: () => void
 }
 
@@ -59,10 +66,12 @@ export function SetupModal({
 	loopStart,
 	loopEnd,
 	eqQ,
+	exerciseCount,
 	onFile,
 	onFlagsChange,
 	onLoopChange,
 	onEqQChange,
+	onExerciseCountChange,
 	onStart,
 }: SetupModalProps) {
 	const [settingsOpen, setSettingsOpen] = useState(false)
@@ -111,24 +120,42 @@ export function SetupModal({
 					<div className={styles.settings}>
 						<p className={styles.settingsTitle}>Settings</p>
 						<div className={styles.settingRow}>
-							<label className={styles.settingLabel} htmlFor="eq-q">
-								EQ Q
-								<span className={styles.settingValue}>{eqQ}</span>
-							</label>
-							<input
-								id="eq-q"
-								className={styles.slider}
-								type="range"
-								min={eqQRange.min}
-								max={eqQRange.max}
-								step={1}
-								value={eqQ}
-								onChange={(e) => onEqQChange(Number(e.target.value))}
-							/>
-							<div className={styles.rangeHints}>
-								<span>{eqQRange.min}</span>
-								<span>{eqQRange.max}</span>
-							</div>
+							<p className={styles.settingLabel}>Q-value</p>
+							<ControlShell
+								className={styles.qShell}
+								role="radiogroup"
+								aria-label="Q-value"
+							>
+								{EQ_Q_VALUES.map((q) => (
+									<LatchLabel
+										key={q}
+										checked={eqQ === q}
+										label={String(q)}
+										onChange={(on) => {
+											if (on) onEqQChange(q)
+										}}
+									/>
+								))}
+							</ControlShell>
+						</div>
+						<div className={styles.settingRow}>
+							<p className={styles.settingLabel}>Number of exercises</p>
+							<ControlShell
+								className={styles.countShell}
+								role="radiogroup"
+								aria-label="Number of exercises"
+							>
+								{EXERCISE_COUNTS.map((count) => (
+									<LatchLabel
+										key={count}
+										checked={exerciseCount === count}
+										label={String(count)}
+										onChange={(on) => {
+											if (on) onExerciseCountChange(count)
+										}}
+									/>
+								))}
+							</ControlShell>
 						</div>
 					</div>
 				) : null}

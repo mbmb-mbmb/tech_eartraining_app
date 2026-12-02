@@ -8,8 +8,10 @@ import { Category, type CategoryFlags } from './game/categories'
 import {
 	choicesFromCategories,
 	createSession,
+	DEFAULT_EXERCISES,
 	nextExercise,
 	registerGuess,
+	type ExerciseCount,
 	type Session,
 } from './game/session'
 import { ChoiceList, type ChoiceFlash } from './ui/ChoiceList'
@@ -50,6 +52,8 @@ export default function App() {
 	const [loopEnd, setLoopEnd] = useState(0)
 	const [setupOpen, setSetupOpen] = useState(true)
 	const [eqQ, setEqQState] = useState(getEqQ)
+	const [exerciseCount, setExerciseCount] =
+		useState<ExerciseCount>(DEFAULT_EXERCISES)
 
 	useShortLandscapeAttr()
 
@@ -82,13 +86,16 @@ export default function App() {
 		setBypass(true)
 	}
 
-	function startRound(nextFlags: CategoryFlags = flags) {
+	function startRound(
+		nextFlags: CategoryFlags = flags,
+		count: ExerciseCount = exerciseCount,
+	) {
 		try {
 			clearFlashTimer()
 			setFlashes({})
 			setError(null)
 			setPhase('listen')
-			const s = createSession(nextFlags)
+			const s = createSession(nextFlags, count)
 			setSession(s)
 			setResults(Array.from({ length: s.exercises.length }, () => null))
 			applyCurrentProcess(s)
@@ -100,6 +107,11 @@ export default function App() {
 	function onFlagsChange(next: CategoryFlags) {
 		setFlags(next)
 		if (next !== 0) startRound(next)
+	}
+
+	function onExerciseCountChange(count: ExerciseCount) {
+		setExerciseCount(count)
+		if (flags !== 0) startRound(flags, count)
 	}
 
 	function onEqQChange(q: number) {
@@ -276,10 +288,12 @@ export default function App() {
 				loopStart={loopStart}
 				loopEnd={loopEnd}
 				eqQ={eqQ}
+				exerciseCount={exerciseCount}
 				onFile={onFile}
 				onFlagsChange={onFlagsChange}
 				onLoopChange={onLoopChange}
 				onEqQChange={onEqQChange}
+				onExerciseCountChange={onExerciseCountChange}
 				onStart={onStartGame}
 			/>
 		</div>
