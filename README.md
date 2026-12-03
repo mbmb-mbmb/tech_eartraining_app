@@ -8,7 +8,7 @@ Pull requests may be reviewed infrequently, and I reserve the right to accept or
 
 Thanks for understanding! 
 
-# Technical Ear Training
+## The App
 
 Browser ear-training app (private / student use). Upload audio, apply a random process from a fixed pool, guess which one.
 
@@ -24,14 +24,3 @@ npm run dev
 npm run build
 ```
 
-## Layout
-
-```
-src/
-  audio/          Web Audio engine + process definitions
-  game/           Category flags + session / scoring (port of TST_rand)
-  ui/             Presentational components
-  styles/         Centralized CSS (tokens + modules)
-  App.tsx
-  main.tsx
-```
