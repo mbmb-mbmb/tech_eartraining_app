@@ -10,7 +10,7 @@ Thanks for understanding!
 
 ## The App
 
-Browser ear-training app (private / student use). Upload audio, apply a random process from a fixed pool, guess which one.
+Browser ear-training app for student use. Upload audio, apply a random process from a fixed pool, guess which one.
 
 ## Stack
 
