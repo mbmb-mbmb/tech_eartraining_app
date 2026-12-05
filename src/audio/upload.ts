@@ -1,5 +1,4 @@
-export const AUDIO_ACCEPT =
-	'.wav,.aif,.aiff,.mp3,.flac,audio/wav,audio/x-wav,audio/wave,audio/aiff,audio/x-aiff,audio/mpeg,audio/mp3,audio/flac,audio/x-flac'
+export const AUDIO_ACCEPT = 'audio/*,.wav,.aif,.aiff,.mp3,.flac'
 
 export const MAX_AUDIO_BYTES = 250 * 1024 * 1024
 export const DECODE_TIMEOUT_MS = 30_000
