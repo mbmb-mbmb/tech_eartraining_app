@@ -1,25 +1,31 @@
 import { clamp } from '../util/math'
 import { engineSettings } from './processSettings'
 import type { ProcessDef } from './types'
-import { DECODE_TIMEOUT_MS, FORMAT_HINT, withTimeout } from './upload'
+import {
+	FORMAT_HINT,
+	readFileWithProgress,
+	type LoadProgress,
+} from './upload'
 
 export async function loadAudioFile(
 	file: File,
 	ctx: AudioContext,
+	onProgress?: (progress: LoadProgress) => void,
 ): Promise<AudioBuffer> {
-	const data = await withTimeout(
-		file.arrayBuffer(),
-		DECODE_TIMEOUT_MS,
-		`Reading the file timed out. Try a smaller ${FORMAT_HINT} file.`,
-	)
+	onProgress?.({ phase: 'reading', ratio: 0 })
+	const data = await readFileWithProgress(file, (ratio) => {
+		onProgress?.({ phase: 'reading', ratio })
+	})
+
+	onProgress?.({ phase: 'decoding', ratio: null })
+	// Let the loading UI paint before native decode starts.
+	await new Promise<void>((resolve) => {
+		requestAnimationFrame(() => resolve())
+	})
+
 	try {
-		return await withTimeout(
-			ctx.decodeAudioData(data.slice(0)),
-			DECODE_TIMEOUT_MS,
-			`Decoding timed out. Try a ${FORMAT_HINT} audio file.`,
-		)
-	} catch (e) {
-		if (e instanceof Error && /timed out/i.test(e.message)) throw e
+		return await ctx.decodeAudioData(data.slice(0))
+	} catch {
 		throw new Error(`Could not decode this file. Use ${FORMAT_HINT}.`)
 	}
 }
@@ -81,10 +87,13 @@ export class AudioEngine {
 		return this.ctx
 	}
 
-	async loadFile(file: File): Promise<void> {
+	async loadFile(
+		file: File,
+		onProgress?: (progress: LoadProgress) => void,
+	): Promise<void> {
 		const ctx = await this.ensureContext()
 		this.stop()
-		this.buffer = await loadAudioFile(file, ctx)
+		this.buffer = await loadAudioFile(file, ctx, onProgress)
 		this.loopStart = 0
 		this.loopEnd = this.buffer.duration
 	}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { EQ_Q_VALUES } from '../audio/processSettings'
+import type { LoadProgress as LoadProgressState } from '../audio/upload'
 import type { CategoryFlags } from '../game/categories'
 import {
 	EXERCISE_COUNTS,
@@ -8,6 +9,7 @@ import {
 import { CategoryPicker } from './CategoryPicker'
 import { ControlShell } from './ControlShell'
 import { LatchLabel } from './LatchToggle'
+import { LoadProgress } from './LoadProgress'
 import { LoopTrim } from './LoopTrim'
 import { Modal } from './Modal'
 import { ShellButton } from './ShellButton'
@@ -18,6 +20,7 @@ type SetupModalProps = {
 	open: boolean
 	flags: CategoryFlags
 	loading: boolean
+	loadProgress: LoadProgressState | null
 	audioReady: boolean
 	fileName: string | null
 	error: string | null
@@ -58,6 +61,7 @@ export function SetupModal({
 	open,
 	flags,
 	loading,
+	loadProgress,
 	audioReady,
 	fileName,
 	error,
@@ -99,7 +103,7 @@ export function SetupModal({
 				<div className={styles.upload}>
 					<Upload disabled={loading} onFile={onFile} />
 				</div>
-				{loading ? <p>Decoding audio…</p> : null}
+				{loadProgress ? <LoadProgress progress={loadProgress} /> : null}
 				{error ? <p>{error}</p> : null}
 				{showWaveform ? (
 					<LoopTrim
