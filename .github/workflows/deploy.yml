@@ -28,6 +28,7 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - run: npm run lint
       - run: npm run build -- --base=/ear-training/
 
       - name: Push build to the deploy branch
