@@ -4,7 +4,10 @@ import { buildPeaks } from './audio/peaks'
 import { getProcess } from './audio/processes'
 import { getEqQ, setEqQ } from './audio/processSettings'
 import type { ProcessId } from './audio/types'
-import { validateAudioFile } from './audio/upload'
+import {
+	validateAudioFile,
+	type LoadProgress as LoadProgressState,
+} from './audio/upload'
 import { Category, type CategoryFlags } from './game/categories'
 import {
 	choicesFromCategories,
@@ -38,7 +41,10 @@ export default function App() {
 	const [bypass, setBypass] = useState(true)
 	const [playing, setPlaying] = useState(false)
 	const [fileName, setFileName] = useState<string | null>(null)
-	const [loading, setLoading] = useState(false)
+	const [loadProgress, setLoadProgress] = useState<LoadProgressState | null>(
+		null,
+	)
+	const loading = loadProgress !== null
 	const [audioReady, setAudioReady] = useState(false)
 	const [error, setError] = useState<string | null>(null)
 	const [session, setSession] = useState<Session | null>(null)
@@ -125,7 +131,7 @@ export default function App() {
 	}
 
 	async function onFile(file: File) {
-		setLoading(true)
+		setLoadProgress({ phase: 'reading', ratio: 0 })
 		setAudioReady(false)
 		setError(null)
 		setPeaks(null)
@@ -134,7 +140,7 @@ export default function App() {
 		try {
 			validateAudioFile(file)
 			const eng = engine()
-			await eng.loadFile(file)
+			await eng.loadFile(file, setLoadProgress)
 			const region = eng.loopRegion
 			const buffer = eng.audioBuffer
 			setFileName(file.name)
@@ -153,7 +159,7 @@ export default function App() {
 			setLoopEnd(0)
 			setError(e instanceof Error ? e.message : 'Failed to load audio')
 		} finally {
-			setLoading(false)
+			setLoadProgress(null)
 		}
 	}
 
@@ -282,6 +288,7 @@ export default function App() {
 				open={setupOpen}
 				flags={flags}
 				loading={loading}
+				loadProgress={loadProgress}
 				audioReady={audioReady}
 				fileName={fileName}
 				error={error}

@@ -1,8 +1,13 @@
 export const AUDIO_ACCEPT = 'audio/*,.wav,.aif,.aiff,.mp3,.flac'
 
 export const MAX_AUDIO_BYTES = 250 * 1024 * 1024
-export const DECODE_TIMEOUT_MS = 30_000
 export const FORMAT_HINT = 'WAV, AIFF, MP3, or FLAC'
+
+export type LoadProgress = {
+	phase: 'reading' | 'decoding'
+	/** 0–1 while reading; null while decoding (indeterminate). */
+	ratio: number | null
+}
 
 const ALLOWED_EXT = new Set(['wav', 'aif', 'aiff', 'mp3', 'flac'])
 
@@ -27,24 +32,36 @@ export function validateAudioFile(file: File): void {
 	}
 }
 
-export function withTimeout<T>(
-	promise: Promise<T>,
-	ms: number,
-	message: string,
-): Promise<T> {
-	return new Promise((resolve, reject) => {
-		const timer = window.setTimeout(() => {
-			reject(new Error(message))
-		}, ms)
-		promise.then(
-			(value) => {
-				window.clearTimeout(timer)
-				resolve(value)
-			},
-			(err: unknown) => {
-				window.clearTimeout(timer)
-				reject(err)
-			},
-		)
-	})
+export async function readFileWithProgress(
+	file: File,
+	onProgress: (ratio: number) => void,
+): Promise<ArrayBuffer> {
+	if (typeof file.stream !== 'function') {
+		onProgress(0)
+		const data = await file.arrayBuffer()
+		onProgress(1)
+		return data
+	}
+
+	const reader = file.stream().getReader()
+	const chunks: Uint8Array[] = []
+	let received = 0
+	const total = file.size
+
+	for (;;) {
+		const { done, value } = await reader.read()
+		if (done) break
+		chunks.push(value)
+		received += value.byteLength
+		if (total > 0) onProgress(Math.min(1, received / total))
+	}
+
+	onProgress(1)
+	const merged = new Uint8Array(received)
+	let offset = 0
+	for (const chunk of chunks) {
+		merged.set(chunk, offset)
+		offset += chunk.byteLength
+	}
+	return merged.buffer
 }
