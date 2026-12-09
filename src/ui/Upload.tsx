@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { AUDIO_ACCEPT } from '../audio/upload'
 import { ShellButton } from './ShellButton'
 
 type UploadProps = {
@@ -14,7 +15,7 @@ export function Upload({ disabled = false, onFile }: UploadProps) {
 			<input
 				ref={inputRef}
 				type="file"
-				accept="audio/*"
+				accept={AUDIO_ACCEPT}
 				disabled={disabled}
 				hidden
 				onChange={(e) => {

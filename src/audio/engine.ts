@@ -1,13 +1,27 @@
 import { clamp } from '../util/math'
 import { engineSettings } from './processSettings'
 import type { ProcessDef } from './types'
+import { DECODE_TIMEOUT_MS, FORMAT_HINT, withTimeout } from './upload'
 
 export async function loadAudioFile(
 	file: File,
 	ctx: AudioContext,
 ): Promise<AudioBuffer> {
-	const data = await file.arrayBuffer()
-	return ctx.decodeAudioData(data.slice(0))
+	const data = await withTimeout(
+		file.arrayBuffer(),
+		DECODE_TIMEOUT_MS,
+		`Reading the file timed out. Try a smaller ${FORMAT_HINT} file.`,
+	)
+	try {
+		return await withTimeout(
+			ctx.decodeAudioData(data.slice(0)),
+			DECODE_TIMEOUT_MS,
+			`Decoding timed out. Try a ${FORMAT_HINT} audio file.`,
+		)
+	} catch (e) {
+		if (e instanceof Error && /timed out/i.test(e.message)) throw e
+		throw new Error(`Could not decode this file. Use ${FORMAT_HINT}.`)
+	}
 }
 
 /**

@@ -4,6 +4,7 @@ import { buildPeaks } from './audio/peaks'
 import { getProcess } from './audio/processes'
 import { getEqQ, setEqQ } from './audio/processSettings'
 import type { ProcessId } from './audio/types'
+import { validateAudioFile } from './audio/upload'
 import { Category, type CategoryFlags } from './game/categories'
 import {
 	choicesFromCategories,
@@ -131,6 +132,7 @@ export default function App() {
 		engine().stop()
 		setPlaying(false)
 		try {
+			validateAudioFile(file)
 			const eng = engine()
 			await eng.loadFile(file)
 			const region = eng.loopRegion
