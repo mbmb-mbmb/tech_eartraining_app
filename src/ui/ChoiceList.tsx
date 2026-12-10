@@ -1,6 +1,9 @@
 import type { ProcessId } from '../audio/types'
+import { getProcessTip } from '../game/processTips'
+import { HoverTip } from './HoverTip'
 import { ShellButton } from './ShellButton'
 import styles from '../styles/choiceList.module.css'
+import tipStyles from '../styles/hoverTip.module.css'
 
 export type ChoiceFlash = 'correct' | 'wrong'
 
@@ -27,16 +30,27 @@ export function ChoiceList({
 						: flash === 'wrong'
 							? styles.flashWrong
 							: undefined
+				const tip = getProcessTip(id)
 
 				return (
 					<li key={id}>
-						<ShellButton
-							shellClassName={shellClass}
-							disabled={disabled}
-							onClick={() => onGuess(id)}
+						<HoverTip
+							content={
+								<>
+									<p className={tipStyles.description}>{tip.description}</p>
+									<span className={tipStyles.tipLabel}>Tip</span>
+									<p className={tipStyles.tipBody}>{tip.tip}</p>
+								</>
+							}
 						>
-							{id}
-						</ShellButton>
+							<ShellButton
+								shellClassName={shellClass}
+								disabled={disabled}
+								onClick={() => onGuess(id)}
+							>
+								{id}
+							</ShellButton>
+						</HoverTip>
 					</li>
 				)
 			})}
